@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prototipo de diagnóstico: no enviar a la Store antes de adaptar y probar la aplicación empaquetada. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+         xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+         xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+         xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+         IgnorableNamespaces="uap uap5 uap10 rescap desktop4 desktop5 com">
+  <Identity Name="$IDENTITY$" Publisher="$PUBLISHER$" Version="$VERSION$" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>MegaCopier</DisplayName>
+    <PublisherDisplayName>$PUBLISHERDISPLAY$</PublisherDisplayName>
+    <Logo>StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources><Resource Language="en-US" /><Resource Language="es-ES" /></Resources>
+  <Applications>
+    <Application Id="MegaCopier" Executable="MegaCopier.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="packagedClassicApp">
+      <uap:VisualElements DisplayName="MegaCopier" Description="MegaCopier" BackgroundColor="transparent"
+                          Square150x150Logo="Square150x150Logo.png" Square44x44Logo="Square44x44Logo.png" />
+      <Extensions>
+        <uap5:Extension Category="windows.startupTask" Executable="MegaCopier.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="MegaCopierStoreStartup" Enabled="false" DisplayName="MegaCopier" />
+        </uap5:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type="Directory"><desktop5:Verb Id="MegaCopierPaste" Clsid="47DFE079-4BCD-4761-B5DF-ACE4F24FD789" /></desktop5:ItemType>
+            <desktop5:ItemType Type="Directory\Background"><desktop5:Verb Id="MegaCopierPaste" Clsid="47DFE079-4BCD-4761-B5DF-ACE4F24FD789" /></desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer><com:SurrogateServer DisplayName="MegaCopier">
+            <com:Class Id="47DFE079-4BCD-4761-B5DF-ACE4F24FD789" Path="$DLL$" ThreadingModel="STA" />
+          </com:SurrogateServer></com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
+</Package>

@@ -16,7 +16,8 @@ public static class DataFolder
         && Environment.GetEnvironmentVariable("MEGACOPIER_TEST_DATA_DIRECTORY") is { Length: > 0 } testPath
         && System.IO.Path.IsPathFullyQualified(testPath) ? testPath : IsPortable
         ? System.IO.Path.Combine(AppContext.BaseDirectory, "Data")
-        : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MegaCopier");
+        : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            StoreInstallation.IsCurrent ? "MegaCopier-Store" : "MegaCopier");
 
     public static string Combine(string name) => System.IO.Path.Combine(Path, name);
 }

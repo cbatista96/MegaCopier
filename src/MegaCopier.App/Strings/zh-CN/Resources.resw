@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>检查更新</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>检查 MegaCopier 更新</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>检查新版本，不会中断复制。</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store 更新</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>此安装的更新由 Microsoft Store 管理。</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>打开 Microsoft Store</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>正在检查更新…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier 已是最新版本</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>已是最新版本</value></data>

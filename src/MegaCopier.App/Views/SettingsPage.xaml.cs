@@ -133,10 +133,11 @@ public sealed partial class SettingsPage : UserControl
         DragToggle.IsOn = s.InterceptExplorerDrag;
         DragConfirmBox.SelectedIndex = (int)s.DragConfirm;
         DragConfirmBox.IsEnabled = s.InterceptExplorerDrag;
-        ShellMenuToggle.IsOn = ShellExtensionRegistration.IsRegistered;
+        ShellMenuToggle.IsOn = Engine.StoreInstallation.IsCurrent ? s.StoreShellMenuEnabled : ShellExtensionRegistration.IsRegistered;
         ShowDefender();
-        ShellMenuToggle.IsEnabled = App.ShellExtensionPath is not null;
+        ShellMenuToggle.IsEnabled = Engine.StoreInstallation.IsCurrent || App.ShellExtensionPath is not null;
         StartupToggle.IsOn = StartupRegistration.IsEnabled;
+        if (Engine.StoreInstallation.IsCurrent) _ = RefreshStoreStartupAsync();
 
         WindowModeBox.SelectedIndex = (int)s.WindowMode;
         FinishWindowBox.SelectedIndex = (int)s.FinishWindow;
@@ -1169,7 +1170,15 @@ public sealed partial class SettingsPage : UserControl
 
     private void ShellMenu_Toggled(object sender, RoutedEventArgs e)
     {
-        if (_loading || ShellMenuToggle.IsOn == ShellExtensionRegistration.IsRegistered)
+        if (_loading) return;
+        if (Engine.StoreInstallation.IsCurrent)
+        {
+            _app.Settings.StoreShellMenuEnabled = ShellMenuToggle.IsOn;
+            _app.Settings.Save();
+            if (!App.TestMode) ShellState.SetMenuEnabled(ShellMenuToggle.IsOn);
+            return;
+        }
+        if (ShellMenuToggle.IsOn == ShellExtensionRegistration.IsRegistered)
         {
             return;
         }
@@ -1201,12 +1210,25 @@ public sealed partial class SettingsPage : UserControl
         }
     }
 
-    private void Startup_Toggled(object sender, RoutedEventArgs e)
+    private async void Startup_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_loading && StartupToggle.IsOn != StartupRegistration.IsEnabled)
         {
-            StartupRegistration.Set(StartupToggle.IsOn);
+            StartupToggle.IsEnabled = false;
+            await StartupRegistration.SetAsync(StartupToggle.IsOn);
+            _loading = true;
+            StartupToggle.IsOn = StartupRegistration.IsEnabled;
+            _loading = false;
+            StartupToggle.IsEnabled = true;
         }
+    }
+
+    private async Task RefreshStoreStartupAsync()
+    {
+        await StartupRegistration.RefreshAsync();
+        _loading = true;
+        StartupToggle.IsOn = StartupRegistration.IsEnabled;
+        _loading = false;
     }
 
     // ---------------------------------------------------------------------------------------------------------

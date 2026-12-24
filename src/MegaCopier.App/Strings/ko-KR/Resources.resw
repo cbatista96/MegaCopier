@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>업데이트 확인</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>MegaCopier 업데이트 확인</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>복사를 중단하지 않고 새 버전을 확인합니다.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store 업데이트</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>이 설치의 업데이트는 Microsoft Store에서 관리합니다.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Microsoft Store 열기</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>업데이트 확인 중…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier가 최신 상태입니다</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>최신 상태입니다</value></data>

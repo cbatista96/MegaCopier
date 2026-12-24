@@ -182,7 +182,7 @@ public partial class App : Application
         _tray.Activated += () => ShowWindow();
         _tray.DoubleClicked += () => SetEnabled(!Settings.Enabled, notify: true);
         _trayProgress = new TrayProgressIcons(_tray);
-        if (!Settings.TraySlotsPrepared && Settings.TrayProgressIcons && !TestMode)
+        if (!Settings.TraySlotsPrepared && Settings.TrayProgressIcons && !TestMode && !Engine.StoreInstallation.IsCurrent)
         {
             _tray.PrepareExtraSlots(101, 110); // desde el próximo inicio de sesión, junto al reloj
             Settings.TraySlotsPrepared = true;
@@ -233,6 +233,7 @@ public partial class App : Application
         _server = new IpcServer(HandleRequestAsync);
         _server.Start();
         Updates = new UpdateCoordinator(this);
+        if (Engine.StoreInstallation.IsCurrent) _ = StartupRegistration.RefreshAsync();
         Updates.Changed += () =>
         {
             foreach (var window in AllWindows.Where(w => !w.IsClosed)) window.RefreshUpdateBadge();
@@ -923,7 +924,8 @@ public partial class App : Application
 
         if (!TestMode)
         {
-            ShellState.SetEnabled(enabled);
+            ShellState.SetEnabled(enabled, Engine.StoreInstallation.IsCurrent);
+            if (Engine.StoreInstallation.IsCurrent) ShellState.SetMenuEnabled(Settings.StoreShellMenuEnabled);
         }
 
         SetExplorerPaste(Settings.InterceptExplorerPaste);
@@ -1320,7 +1322,7 @@ public partial class App : Application
             new(L.Get("Tray_PauseAll"), Queue.PauseAll, Enabled: anyRunning, Glyph: "\uE769"),
             new(L.Get("Tray_ResumeAll"), Queue.ResumeAll, Enabled: anyPaused, Glyph: "\uE768"),
             TrayMenuItem.Separator,
-            new(L.Get("Tray_Startup"), () => StartupRegistration.Set(!StartupRegistration.IsEnabled), Checked: StartupRegistration.IsEnabled, Checkable: true, Glyph: ""),
+            new(L.Get("Tray_Startup"), async () => await StartupRegistration.SetAsync(!StartupRegistration.IsEnabled), Checked: StartupRegistration.IsEnabled, Checkable: true, Glyph: ""),
             TrayMenuItem.Separator,
             new(L.Get("Tray_Exit"), ExitApp, Glyph: "\uE711"),
         ];
@@ -1335,6 +1337,8 @@ public partial class App : Application
         SlowDownWhileUserIsActive(running);
         Guard?.Tick(Queue.HasActiveJobs);
         RefreshTrayProgress();
+        // La Store no deja poner a la vista los iconos de cada copia; el principal, si el usuario lo fijó, sí se ve.
+        _trayProgress?.UpdateMain(running, Engine.StoreInstallation.IsCurrent && Settings.TrayProgressIcons && Settings.Enabled);
         if (running.Count == 0)
         {
             _tray?.SetTooltip(Settings.Enabled ? "MegaCopier" : L.Get("Tray_TooltipDisabled"));

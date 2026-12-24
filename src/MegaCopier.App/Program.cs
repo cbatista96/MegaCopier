@@ -100,6 +100,18 @@ public static class Program
         }
 
         var startup = StartupArgs.Parse(args);
+        if (Engine.StoreInstallation.IsCurrent)
+        {
+            WinRT.ComWrappersSupport.InitializeComWrappers();
+            try
+            {
+                // Windows inicia la tarea sin argumentos; leer la activación antes de que WinUI la consuma.
+                if (Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs()?.Kind
+                    == Microsoft.Windows.AppLifecycle.ExtendedActivationKind.StartupTask)
+                    startup = new StartupArgs(true, null);
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
+        }
 
         // Instancia única: el primer proceso se queda residente; los siguientes le pasan su petición y salen.
         using var mutex = new Mutex(initiallyOwned: true, IpcProtocol.MutexName, out bool firstInstance);
@@ -129,7 +141,7 @@ public static class Program
 
         Startup = startup;
         LanguageSetting.ApplyAtStartup();
-        WinRT.ComWrappersSupport.InitializeComWrappers();
+        if (!Engine.StoreInstallation.IsCurrent) WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(_ =>
         {
             var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
@@ -210,6 +222,9 @@ public static class Program
     /// </summary>
     private static int Setup(string[] args)
     {
+        // El instalador clásico administra registros de otra distribución; Store se instala y desinstala desde Windows.
+        if (Engine.StoreInstallation.IsCurrent && (args[0] is "--install" or "--uninstall")) return 1;
+
         if (args[0] == "--install")
         {
             if (args.Contains("--autoupdates=on") || args.Contains("--autoupdates=off"))

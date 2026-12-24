@@ -94,6 +94,47 @@ internal sealed partial class TrayProgressIcons(TrayIcon tray)
         }
     }
 
+    private string? _mainDrawn;
+
+    /// <summary>
+    /// Progreso de todas las copias en el icono principal (versión de la Store). Sin copias en marcha, o desactivado,
+    /// vuelve el icono de MegaCopier.
+    /// </summary>
+    public void UpdateMain(IReadOnlyList<CopyJob> running, bool enabled)
+    {
+        if (!enabled || running.Count == 0)
+        {
+            if (_mainDrawn is not null)
+            {
+                tray.SetMainProgress(0);
+                _mainDrawn = null;
+            }
+
+            return;
+        }
+
+        long done = running.Sum(j => j.Progress?.CompletedBytes ?? 0);
+        long total = running.Sum(j => j.Progress?.TotalBytes ?? 0);
+        double fraction = total > 0 ? Math.Clamp((double)done / total, 0, 1) : 0; // preparando: vacía
+        var state = running.All(j => j.State == CopyJobState.Paused) ? TrayProgressState.Paused : TrayProgressState.Running;
+        int size = Math.Max(16, GetSystemMetrics(49 /* SM_CXSMICON */));
+        bool light = LightTaskbar();
+        var theme = ThemeManager.Current;
+        string key = $"{(int)Math.Floor(fraction * 100)}|{(int)(fraction * size)}|{state}|{size}|{light}|{theme.TotalStart}|{theme.TotalEnd}|{IconPacks.Current.Id}|{theme.Accent}";
+        if (key == _mainDrawn)
+        {
+            return;
+        }
+
+        nint icon = TrayProgressPainter.Create(
+            size, fraction, false, state, ThemeManager.Parse(theme.TotalStart), ThemeManager.Parse(theme.TotalEnd), light, IconPacks.Current);
+        if (icon != 0)
+        {
+            tray.SetMainProgress(icon);
+            _mainDrawn = key;
+        }
+    }
+
     /// <summary>Quita todos los iconos de progreso.</summary>
     public void Clear()
     {

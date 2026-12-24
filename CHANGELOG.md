@@ -9,6 +9,16 @@ Las ilustraciones muestran la interfaz de desarrollo actual. Las notas en españ
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Preparación de una distribución adicional de Microsoft Store: ajustes y comunicación separados, actualización mediante la Store y registro independiente del menú. La versión de la Store todavía está en pruebas.
+- La promoción de iconos de progreso en la bandeja verifica primero el UID y la ruta de MegaCopier con accesos de solo lectura y solo solicita escritura para la entrada coincidente.
+- En la versión de la Store, el propio icono de MegaCopier de la bandeja muestra el progreso total de las copias en marcha. Windows decide si sus iconos se ven junto al reloj: si dejas el icono de MegaCopier a la vista, el progreso también se ve. Los iconos de cada copia empiezan en el área de ocultos hasta que los arrastres junto al reloj; Windows recuerda esa elección. El paquete de la Store ya no pide permisos especiales sobre el registro.
+
+### Arreglado
+
+- La versión de prueba para Microsoft Store conserva el proceso abierto al hacer clic derecho en el Explorador. El paquete declara el modo de aplicación de escritorio empaquetada para que abrir el menú contextual no cierre MegaCopier.
+
 ## [1.9.0] - 2026-10-27
 
 ### Resumen

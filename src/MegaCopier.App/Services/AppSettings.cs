@@ -533,6 +533,9 @@ public sealed class AppSettings
     /// </summary>
     public bool InterceptExplorerDrag { get; set; } = true;
 
+    /// <summary>Visibilidad del menú declarado por el paquete completo de Microsoft Store.</summary>
+    public bool StoreShellMenuEnabled { get; set; } = true;
+
     /// <summary>
     /// Si al terminar quedaron archivos que Windows no deja leer o escribir (juegos protegidos, carpetas de otros
     /// usuarios...), pedir permiso de administrador y copiarlos sin preguntar más, como hace el Explorador.
@@ -858,11 +861,14 @@ internal static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "MegaCopier";
+    private const string StoreTaskId = "MegaCopierStoreStartup";
+    private static bool _storeEnabled;
 
     public static bool IsEnabled
     {
         get
         {
+            if (Engine.StoreInstallation.IsCurrent) return _storeEnabled;
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
             return key?.GetValue(ValueName) is string;
         }
@@ -870,6 +876,7 @@ internal static class StartupRegistration
 
     public static void Set(bool enabled)
     {
+        if (Engine.StoreInstallation.IsCurrent) return;
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled)
         {
@@ -879,5 +886,33 @@ internal static class StartupRegistration
         {
             key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
+    }
+
+    /// <summary>El estado real puede ser denegado por Windows aunque la aplicación solicite activarlo.</summary>
+    public static async Task RefreshAsync()
+    {
+        if (!Engine.StoreInstallation.IsCurrent) return;
+        try
+        {
+            var task = await Windows.ApplicationModel.StartupTask.GetAsync(StoreTaskId);
+            _storeEnabled = task.State is Windows.ApplicationModel.StartupTaskState.Enabled
+                or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        { _storeEnabled = false; }
+    }
+
+    public static async Task SetAsync(bool enabled)
+    {
+        if (!Engine.StoreInstallation.IsCurrent) { Set(enabled); return; }
+        try
+        {
+            var task = await Windows.ApplicationModel.StartupTask.GetAsync(StoreTaskId);
+            if (enabled) await task.RequestEnableAsync(); else task.Disable();
+            _storeEnabled = task.State is Windows.ApplicationModel.StartupTaskState.Enabled
+                or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        { _storeEnabled = false; }
     }
 }

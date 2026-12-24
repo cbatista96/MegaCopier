@@ -1525,6 +1525,9 @@ Crash_LastReport	Son yerel raporu gör
 Updates_Search	Güncellemeleri ara
 Updates_Unknown	MegaCopier güncellemelerini ara
 Updates_SearchDescription	Kopyaları kesintiye uğratmadan yeni sürüm ara.
+Updates_StoreTitle	Microsoft Store güncellemeleri
+Updates_StoreDescription	Bu kurulumun güncellemelerini Microsoft Store yönetir.
+Updates_StoreOpen	Microsoft Store'u aç
 Updates_Searching	Güncellemeler aranıyor…
 Updates_Current	MegaCopier güncel
 Updates_CurrentAction	Güncelsiniz

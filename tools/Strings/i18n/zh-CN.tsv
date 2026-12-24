@@ -1525,6 +1525,9 @@ Crash_LastReport	查看最近的本地报告
 Updates_Search	检查更新
 Updates_Unknown	检查 MegaCopier 更新
 Updates_SearchDescription	检查新版本，不会中断复制。
+Updates_StoreTitle	Microsoft Store 更新
+Updates_StoreDescription	此安装的更新由 Microsoft Store 管理。
+Updates_StoreOpen	打开 Microsoft Store
 Updates_Searching	正在检查更新…
 Updates_Current	MegaCopier 已是最新版本
 Updates_CurrentAction	已是最新版本

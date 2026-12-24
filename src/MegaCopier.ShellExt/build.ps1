@@ -2,11 +2,11 @@
 #   .\build.ps1 -Output <carpeta> [-Version 1.0.0]
 # La DLL lleva la versión en el nombre (MegaCopierShell-1.0.0.dll): el Explorador mantiene cargada la anterior,
 # así que una versión nueva se instala al lado sin tener que reiniciar el Explorador.
-param([Parameter(Mandatory)][string]$Output, [string]$Version = '0.0.0')
+param([Parameter(Mandatory)][string]$Output, [string]$Version = '0.0.0', [switch]$Store)
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$obj = Join-Path $here 'obj'
+$obj = Join-Path $here $(if ($Store) { 'obj/store' } else { 'obj' })
 New-Item -ItemType Directory -Force $obj, $Output | Out-Null
 
 $installer = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
@@ -19,8 +19,9 @@ $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
 $source = Join-Path $here 'MegaCopierShell.cpp'
 $def = Join-Path $here 'MegaCopierShell.def'
 $dll = Join-Path $obj 'MegaCopierShell.dll'
+$storeDefine = if ($Store) { '/DMEGACOPIER_STORE' } else { '' }
 $compile = "cl /nologo /utf-8 /LD /EHsc /O2 /W4 /permissive- /std:c++20 /DUNICODE /D_UNICODE /MT /Fo`"$obj\\`" `"$source`" " +
-           "/link /DEF:`"$def`" /OUT:`"$dll`" /IMPLIB:`"$obj\MegaCopierShell.lib`" ole32.lib shell32.lib shlwapi.lib advapi32.lib user32.lib gdi32.lib uuid.lib"
+           "$storeDefine /link /DEF:`"$def`" /OUT:`"$dll`" /IMPLIB:`"$obj\MegaCopierShell.lib`" ole32.lib shell32.lib shlwapi.lib advapi32.lib user32.lib gdi32.lib uuid.lib"
 cmd /c "`"$vcvars`" >nul && $compile"
 if ($LASTEXITCODE -ne 0) { throw 'La compilación de la extensión del shell falló.' }
 
@@ -33,6 +34,8 @@ $target = Join-Path $Output "MegaCopierShell-$Version.dll"
 if (Test-Path $target) { Rename-Item $target ("MegaCopierShell-$Version.dll.old-" + [DateTime]::Now.Ticks) }
 Copy-Item $dll $target
 Write-Host "Extensión del shell: $target"
+
+if ($Store) { return } # El paquete completo declara su propio menú; no crear un paquete disperso.
 
 # Paquete disperso para el menú contextual corto de Windows 11 (MegaCopierShell.msix, junto a la DLL).
 # Sin firma por defecto: Windows 11 admite paquetes dispersos sin firmar si el editor lleva el OID de "sin firmar".

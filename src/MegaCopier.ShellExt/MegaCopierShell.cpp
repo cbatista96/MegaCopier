@@ -11,6 +11,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <appmodel.h>
 #include <shlobj.h>
 #include <shellapi.h>
 #include <shlwapi.h>
@@ -25,13 +26,32 @@ static const CLSID CLSID_ContextMenu = { 0xe2b6c3a1, 0x5f47, 0x4c8e, { 0xa1, 0xd
 // {A9D4F1C7-2B6E-4A3F-8C5D-1E7B0F9A3C62}
 static const CLSID CLSID_DragDrop = { 0xa9d4f1c7, 0x2b6e, 0x4a3f, { 0x8c, 0x5d, 0x1e, 0x7b, 0x0f, 0x9a, 0x3c, 0x62 } };
 // {6F3C2B71-8E4D-4A5B-9C2E-1D7F3A9B5E40}: el menú corto de Windows 11 (IExplorerCommand, desde el paquete disperso)
+#ifdef MEGACOPIER_STORE
+static const CLSID CLSID_ExplorerCommand = { 0x47dfe079, 0x4bcd, 0x4761, { 0xb5, 0xdf, 0xac, 0xe4, 0xf2, 0x4f, 0xd7, 0x89 } };
+#else
 static const CLSID CLSID_ExplorerCommand = { 0x6f3c2b71, 0x8e4d, 0x4a5b, { 0x9c, 0x2e, 0x1d, 0x7f, 0x3a, 0x9b, 0x5e, 0x40 } };
+#endif
 
 static HMODULE g_module = nullptr;
 static LONG g_objects = 0;
 static LONG g_locks = 0;
 
 namespace {
+
+// El paquete completo y el paquete disperso del instalador son distribuciones distintas.
+bool IsStorePackage()
+{
+#ifdef MEGACOPIER_STORE
+    return true;
+#else
+    wchar_t name[256] = {};
+    UINT32 length = ARRAYSIZE(name);
+    return GetCurrentPackageFamilyName(&length, name) == ERROR_SUCCESS
+        && _wcsicmp(name, L"CharlieTech.MegaCopier_z9rs643nc76fw") == 0;
+#endif
+}
+
+const wchar_t* ShellSettingsKey() { return IsStorePackage() ? L"Software\\MegaCopier-Store" : L"Software\\MegaCopier"; }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Idioma: el que publica la app en HKCU\Software\MegaCopier\Language, o el de Windows.
@@ -65,7 +85,7 @@ const TextLanguage& CurrentLanguage()
 {
     wchar_t value[LOCALE_NAME_MAX_LENGTH] = {};
     DWORD size = sizeof(value);
-    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\MegaCopier", L"Language", RRF_RT_REG_SZ, nullptr, value, &size) == ERROR_SUCCESS && value[0] != L'\0')
+    if (RegGetValueW(HKEY_CURRENT_USER, ShellSettingsKey(), L"Language", RRF_RT_REG_SZ, nullptr, value, &size) == ERROR_SUCCESS && value[0] != L'\0')
     {
         if (const TextLanguage* language = FindLanguage(value))
         {
@@ -95,7 +115,12 @@ bool MegaCopierEnabled()
 {
     DWORD value = 1;
     DWORD size = sizeof(value);
-    RegGetValueW(HKEY_CURRENT_USER, L"Software\\MegaCopier", L"Enabled", RRF_RT_REG_DWORD, nullptr, &value, &size);
+    RegGetValueW(HKEY_CURRENT_USER, ShellSettingsKey(), L"Enabled", RRF_RT_REG_DWORD, nullptr, &value, &size);
+    if (value == 0) return false;
+    if (!IsStorePackage()) return true;
+    value = 1;
+    size = sizeof(value);
+    RegGetValueW(HKEY_CURRENT_USER, ShellSettingsKey(), L"MenuEnabled", RRF_RT_REG_DWORD, nullptr, &value, &size);
     return value != 0;
 }
 
@@ -318,7 +343,8 @@ bool ReadAll(HANDLE pipe, void* data, DWORD size)
 bool SendToApp(const std::string& json, std::string& error)
 {
     std::wstring sid = UserSid();
-    HANDLE mutex = OpenMutexW(SYNCHRONIZE, FALSE, (L"Local\\MegaCopier-" + sid).c_str());
+    const bool store = IsStorePackage();
+    HANDLE mutex = OpenMutexW(SYNCHRONIZE, FALSE, ((store ? L"Local\\MegaCopier-Store-" : L"Local\\MegaCopier-") + sid).c_str());
     if (mutex == nullptr)
     {
         return false; // la app no está abierta: no tiene sentido esperar a la tubería
@@ -326,7 +352,7 @@ bool SendToApp(const std::string& json, std::string& error)
 
     CloseHandle(mutex);
 
-    std::wstring pipeName = L"\\\\.\\pipe\\MegaCopier-" + sid;
+    std::wstring pipeName = (store ? L"\\\\.\\pipe\\LOCAL\\MegaCopier-Store-" : L"\\\\.\\pipe\\MegaCopier-") + sid;
     HANDLE pipe = INVALID_HANDLE_VALUE;
     for (int attempt = 0; attempt < 30 && pipe == INVALID_HANDLE_VALUE; attempt++)
     {

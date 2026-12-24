@@ -1525,6 +1525,9 @@ Crash_LastReport	最新のローカルレポートを表示
 Updates_Search	更新を確認
 Updates_Unknown	MegaCopierの更新を確認
 Updates_SearchDescription	コピーを中断せずに新しいバージョンを確認します。
+Updates_StoreTitle	Microsoft Store の更新
+Updates_StoreDescription	このインストールの更新は Microsoft Store が管理します。
+Updates_StoreOpen	Microsoft Store を開く
 Updates_Searching	更新を確認しています…
 Updates_Current	MegaCopierは最新です
 Updates_CurrentAction	最新の状態です

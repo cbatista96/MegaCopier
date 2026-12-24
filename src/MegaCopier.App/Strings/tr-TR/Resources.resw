@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>Güncellemeleri ara</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>MegaCopier güncellemelerini ara</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>Kopyaları kesintiye uğratmadan yeni sürüm ara.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store güncellemeleri</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>Bu kurulumun güncellemelerini Microsoft Store yönetir.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Microsoft Store&apos;u aç</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>Güncellemeler aranıyor…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier güncel</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>Güncelsiniz</value></data>

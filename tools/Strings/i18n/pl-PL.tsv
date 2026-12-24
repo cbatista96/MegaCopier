@@ -1525,6 +1525,9 @@ Crash_LastReport	Zobacz ostatni raport lokalny
 Updates_Search	Szukaj aktualizacji
 Updates_Unknown	Szukaj aktualizacji MegaCopier
 Updates_SearchDescription	Wyszukaj nową wersję bez przerywania kopiowania.
+Updates_StoreTitle	Aktualizacje Microsoft Store
+Updates_StoreDescription	Aktualizacjami tej instalacji zarządza Microsoft Store.
+Updates_StoreOpen	Otwórz Microsoft Store
 Updates_Searching	Wyszukiwanie aktualizacji…
 Updates_Current	MegaCopier jest aktualny
 Updates_CurrentAction	Masz aktualną wersję

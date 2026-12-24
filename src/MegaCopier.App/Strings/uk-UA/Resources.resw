@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>Перевірити оновлення</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>Перевірити оновлення MegaCopier</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>Пошук нової версії без переривання копіювання.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Оновлення Microsoft Store</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>Оновлення цієї інсталяції керуються Microsoft Store.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Відкрити Microsoft Store</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>Перевірка оновлень…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier оновлено</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>У вас актуальна версія</value></data>

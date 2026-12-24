@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>Nach Updates suchen</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>Nach MegaCopier-Updates suchen</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>Eine neue Version suchen, ohne Kopiervorgänge zu unterbrechen.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store-Updates</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>Der Microsoft Store verwaltet die Updates dieser Installation.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Microsoft Store öffnen</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>Updates werden gesucht…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier ist aktuell</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>Du bist auf dem neuesten Stand</value></data>

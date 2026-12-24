@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>Check for updates</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>Check for MegaCopier updates</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>Check for a new version without interrupting transfers.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store updates</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>Microsoft Store manages updates for this installation.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Open Microsoft Store</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>Checking for updates…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier is up to date</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>You&apos;re up to date</value></data>

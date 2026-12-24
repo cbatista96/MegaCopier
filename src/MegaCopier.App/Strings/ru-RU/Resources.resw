@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>Проверить обновления</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>Проверить обновления MegaCopier</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>Поиск новой версии без прерывания копирования.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Обновления Microsoft Store</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>Обновления этой установки управляются Microsoft Store.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Открыть Microsoft Store</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>Проверка обновлений…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier обновлён</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>У вас последняя версия</value></data>

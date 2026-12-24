@@ -1525,6 +1525,9 @@ Crash_LastReport	Laatste lokale rapport bekijken
 Updates_Search	Naar updates zoeken
 Updates_Unknown	Naar MegaCopier-updates zoeken
 Updates_SearchDescription	Zoek een nieuwe versie zonder kopieën te onderbreken.
+Updates_StoreTitle	Microsoft Store-updates
+Updates_StoreDescription	Microsoft Store beheert de updates voor deze installatie.
+Updates_StoreOpen	Microsoft Store openen
 Updates_Searching	Updates zoeken…
 Updates_Current	MegaCopier is up-to-date
 Updates_CurrentAction	Je bent up-to-date

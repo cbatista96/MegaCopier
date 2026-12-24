@@ -13,7 +13,8 @@ internal sealed class UpdateNotifications : IDisposable
     public UpdateNotifications(App app)
     {
         _app = app;
-        if (_simulate) return;
+        // La Store administra sus propias actualizaciones; el registro con nombre e icono es solo para apps sin paquete.
+        if (_simulate || Engine.StoreInstallation.IsCurrent) return;
         try
         {
             AppNotificationManager.Default.NotificationInvoked += Invoked;

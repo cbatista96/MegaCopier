@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>Naar updates zoeken</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>Naar MegaCopier-updates zoeken</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>Zoek een nieuwe versie zonder kopieën te onderbreken.</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store-updates</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>Microsoft Store beheert de updates voor deze installatie.</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Microsoft Store openen</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>Updates zoeken…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopier is up-to-date</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>Je bent up-to-date</value></data>

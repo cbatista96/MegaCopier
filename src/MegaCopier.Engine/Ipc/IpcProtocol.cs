@@ -93,10 +93,16 @@ public static partial class IpcProtocol
     private const int MaxMessageBytes = 16 * 1024 * 1024;
 
     /// <summary>Nombre único por usuario: dos usuarios en el mismo equipo tienen cada uno su proceso residente.</summary>
-    public static string PipeName { get; } = "MegaCopier-" + UserId();
+    public static string PipeName { get; } = PipeNameFor(UserId(), StoreInstallation.IsCurrent);
 
     /// <summary>Mutex que marca la instancia residente (ámbito de sesión).</summary>
-    public static string MutexName { get; } = @"Local\MegaCopier-" + UserId();
+    public static string MutexName { get; } = MutexNameFor(UserId(), StoreInstallation.IsCurrent);
+
+    internal static string PipeNameFor(string user, bool store) =>
+        (store ? @"LOCAL\MegaCopier-Store-" : "MegaCopier-") + user;
+
+    internal static string MutexNameFor(string user, bool store) =>
+        (store ? @"Local\MegaCopier-Store-" : @"Local\MegaCopier-") + user;
 
     internal static async Task WriteAsync<T>(Stream stream, T message, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type, CancellationToken cancellationToken)
     {

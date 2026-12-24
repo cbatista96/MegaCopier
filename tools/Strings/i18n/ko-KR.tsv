@@ -1525,6 +1525,9 @@ Crash_LastReport	최근 로컬 보고서 보기
 Updates_Search	업데이트 확인
 Updates_Unknown	MegaCopier 업데이트 확인
 Updates_SearchDescription	복사를 중단하지 않고 새 버전을 확인합니다.
+Updates_StoreTitle	Microsoft Store 업데이트
+Updates_StoreDescription	이 설치의 업데이트는 Microsoft Store에서 관리합니다.
+Updates_StoreOpen	Microsoft Store 열기
 Updates_Searching	업데이트 확인 중…
 Updates_Current	MegaCopier가 최신 상태입니다
 Updates_CurrentAction	최신 상태입니다

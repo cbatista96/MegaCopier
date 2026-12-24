@@ -166,6 +166,8 @@ El menú del icono de la bandeja (clic derecho) tiene además: **Abrir MegaCopie
 Al minimizar u ocultar la ventana de copia, junto a él aparece **un icono por cada copia cuyo progreso no está visible** con su porcentaje y una barra que sube (ámbar en pausa,
 rojo con errores); al terminar se llena, muestra una marca y se quita solo. Un clic abre esa copia y el clic derecho la
 pausa, la reanuda o la detiene. Un clic recupera la copia elegida, también en la vista compacta y cuando cada copia tiene su propia ventana. MegaCopier solicita que sus iconos se muestren junto al reloj; Windows puede conservarlos en el área de ocultos. Si ocurre tras activar la función, cierra sesión y vuelve a entrar una vez para que Windows aplique la preferencia. También puedes arrastrar cada icono desde la flecha hacia el reloj o activarlo en la configuración de la barra de tareas de Windows.
+
+En la versión de Microsoft Store, MegaCopier no puede pedir a Windows que muestre sus iconos junto al reloj. Por eso, mientras hay copias en marcha, el propio icono de MegaCopier muestra su progreso total: arrástralo una vez desde la flecha hacia el reloj y lo verás siempre. Los iconos de cada copia también se pueden arrastrar; Windows recuerda dónde los dejas.
 Se apagan en *Ajustes > General > Progreso de cada copia en la bandeja*. Al volver a mostrar el progreso en su ventana, su icono individual desaparece.
 
 En *Ajustes > General > Mostrar en la barra de tareas* puedes ocultar los botones de las ventanas en la barra de aplicaciones. Al desactivarlo, minimizar siempre oculta la ventana en la bandeja del sistema y el icono principal permanece disponible.

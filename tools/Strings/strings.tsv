@@ -1527,6 +1527,9 @@ Crash_LastReport	Ver último informe local	View latest local report
 Updates_Search	Buscar actualizaciones	Check for updates
 Updates_Unknown	Busca actualizaciones de MegaCopier	Check for MegaCopier updates
 Updates_SearchDescription	Busca una versión nueva sin interrumpir las copias.	Check for a new version without interrupting transfers.
+Updates_StoreTitle	Actualizaciones de Microsoft Store	Microsoft Store updates
+Updates_StoreDescription	Microsoft Store administra las actualizaciones de esta instalación.	Microsoft Store manages updates for this installation.
+Updates_StoreOpen	Abrir Microsoft Store	Open Microsoft Store
 Updates_Searching	Buscando actualizaciones…	Checking for updates…
 Updates_Current	MegaCopier está al día	MegaCopier is up to date
 Updates_CurrentAction	Estás al día	You're up to date

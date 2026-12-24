@@ -37,7 +37,7 @@ internal sealed class UpdateCoordinator : IDisposable
     public ReleaseVersion Current { get; }
     public bool Portable => DataFolder.IsPortable;
     public bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
-    public bool HasUpdate => Cache.Release is { } r && ReleaseVersion.Parse(r.Tag)?.CompareTo(Current) > 0;
+    public bool HasUpdate => !StoreInstallation.IsCurrent && Cache.Release is { } r && ReleaseVersion.Parse(r.Tag)?.CompareTo(Current) > 0;
     public bool CompletedUpdateUnread => Cache.UpdatedVersion == Current.ToString() && Cache.ViewedVersion != Cache.UpdatedVersion;
     public bool Badge => CompletedUpdateUnread || HasUpdate && Cache.DismissedVersion != Cache.Release!.Tag;
     public string Version => ReleaseVersion.Parse(Cache.Release?.Tag)?.ToString() ?? Current.ToString();
@@ -63,6 +63,14 @@ internal sealed class UpdateCoordinator : IDisposable
             if (testKey is not null && testUri.Host == "127.0.0.1") key = File.ReadAllText(testKey);
         }
         _client = new(Current.ToString(), key, test);
+        if (StoreInstallation.IsCurrent)
+        {
+            // La Store gestiona las actualizaciones: nunca descargar ni ejecutar el instalador de GitHub.
+            Notes = InstalledNotes();
+            Notifications = new(app);
+            _loop = Task.CompletedTask;
+            return;
+        }
         try
         {
             if (File.Exists(_cachePath)) Cache = JsonSerializer.Deserialize(File.ReadAllText(_cachePath), UpdateJsonContext.Default.UpdateCache) ?? new();
@@ -247,6 +255,7 @@ internal sealed class UpdateCoordinator : IDisposable
 
     public async Task CheckAsync(bool manual = true)
     {
+        if (StoreInstallation.IsCurrent) return;
         await RefreshNetworkAsync();
         if (!await _operation.WaitAsync(0)) return;
         var previous = Phase;
@@ -299,6 +308,7 @@ internal sealed class UpdateCoordinator : IDisposable
 
     public async Task DownloadAsync(bool manual = true, bool allowOnce = false)
     {
+        if (StoreInstallation.IsCurrent) return;
         await RefreshNetworkAsync();
         if (!HasUpdate || !await _operation.WaitAsync(0)) return;
         _downloadAttempt = DateTimeOffset.UtcNow;
@@ -366,6 +376,7 @@ internal sealed class UpdateCoordinator : IDisposable
 
     public async Task InstallAsync(bool automatic = false)
     {
+        if (StoreInstallation.IsCurrent) return;
         if (Phase != UpdatePhase.Ready || _package is null || _verified is null || !await _operation.WaitAsync(0)) return;
         bool maintenance = false, started = false;
         try

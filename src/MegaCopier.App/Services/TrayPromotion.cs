@@ -22,7 +22,12 @@ internal static partial class TrayPromotion
     /// <param name="changed">Se llama (en otro hilo) si se marcó: hay que volver a añadir el icono para que se vea.</param>
     public static void Promote(uint uid, bool always, Action? changed = null)
     {
-        if (App.TestMode && Environment.GetEnvironmentVariable("MEGACOPIER_TEST_PROMOTE") != "1")
+        if (Engine.StoreInstallation.IsCurrent)
+        {
+            return; // la Store no permite escribir esta preferencia de Windows: la decide el usuario
+        }
+
+        if (App.TestMode &&Environment.GetEnvironmentVariable("MEGACOPIER_TEST_PROMOTE") != "1")
         {
             return; // las pruebas no tocan la configuración de la bandeja
         }
@@ -40,7 +45,9 @@ internal static partial class TrayPromotion
         try
         {
             string? exe = Environment.ProcessPath;
-            using var root = Registry.CurrentUser.OpenSubKey(SettingsKey, writable: true);
+            // Enumerar y comprobar todas las entradas con acceso de solo lectura; pedir escritura únicamente
+            // para la subclave que identifica al ejecutable y al UID de MegaCopier.
+            using var root = Registry.CurrentUser.OpenSubKey(SettingsKey, writable: false);
             if (exe is null || root is null)
             {
                 return;
@@ -48,33 +55,50 @@ internal static partial class TrayPromotion
 
             foreach (string name in root.GetSubKeyNames())
             {
-                using var entry = root.OpenSubKey(name, writable: true);
-                if (entry?.GetValue("UID") is not int id || (uint)id != uid
-                    || !string.Equals(Resolve(entry.GetValue("ExecutablePath") as string), exe, StringComparison.OrdinalIgnoreCase))
+                using var entry = root.OpenSubKey(name, writable: false);
+                if (entry is null || !Matches(entry, uid, exe))
                 {
                     continue;
                 }
 
                 object? current = entry.GetValue("IsPromoted");
-                if (always || current is null)
+                if (!always && current is not null)
                 {
-                    entry.SetValue("IsPromoted", 1, RegistryValueKind.DWord);
-                    if (always)
-                    {
-                        // Despertar también el observador si el valor ya era 1 pero
-                        // el Explorador conservaba el icono en su caché de ocultos.
-                        const string refresh = "_MegaCopierRefresh";
-                        entry.SetValue(refresh, 0, RegistryValueKind.DWord);
-                        entry.DeleteValue(refresh, throwOnMissingValue: false);
-                    }
-                    else if (current is not 1) changed?.Invoke();
+                    continue; // la preferencia ya existe: respetar la elección del usuario para el icono principal
                 }
+
+                using var writableEntry = root.OpenSubKey(name, writable: true);
+                if (writableEntry is null || !Matches(writableEntry, uid, exe))
+                {
+                    continue; // volver a validar la identidad antes de escribir
+                }
+
+                current = writableEntry.GetValue("IsPromoted");
+                if (!always && current is not null)
+                {
+                    continue;
+                }
+
+                writableEntry.SetValue("IsPromoted", 1, RegistryValueKind.DWord);
+                if (always)
+                {
+                    // Despertar también el observador si el valor ya era 1 pero
+                    // el Explorador conservaba el icono en su caché de ocultos.
+                    const string refresh = "_MegaCopierRefresh";
+                    writableEntry.SetValue(refresh, 0, RegistryValueKind.DWord);
+                    writableEntry.DeleteValue(refresh, throwOnMissingValue: false);
+                }
+                else if (current is not 1) changed?.Invoke();
             }
         }
         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
         {
         }
     }
+
+    private static bool Matches(RegistryKey entry, uint uid, string exe) =>
+        entry.GetValue("UID") is int id && (uint)id == uid
+        && string.Equals(Resolve(entry.GetValue("ExecutablePath") as string), exe, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Windows guarda algunas rutas con la carpeta conocida delante ("{GUID}\resto"): la ruta completa.</summary>
     private static string? Resolve(string? path)

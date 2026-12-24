@@ -86,7 +86,7 @@ internal sealed unsafe partial class TrayIcon : IDisposable
         _normalIcon = LoadImageW(0, iconPath, 1 /* IMAGE_ICON */, GetSystemMetrics(49), GetSystemMetrics(50), 0x10 /* LR_LOADFROMFILE */);
         _disabledIcon = LoadImageW(0, disabledIconPath, 1, GetSystemMetrics(49), GetSystemMetrics(50), 0x10);
         _largeIcon = LoadImageW(0, iconPath, 1, GetSystemMetrics(11), GetSystemMetrics(12), 0x10);
-        _icon = _normalIcon;
+        _icon = _baseIcon = _normalIcon;
         Add();
     }
 
@@ -121,8 +121,43 @@ internal sealed unsafe partial class TrayIcon : IDisposable
     /// <summary>Muestra el icono normal o el de "desactivado".</summary>
     public void SetDisabled(bool disabled)
     {
-        nint icon = disabled && _disabledIcon != 0 ? _disabledIcon : _normalIcon;
-        if (icon == _icon)
+        _baseIcon = disabled && _disabledIcon != 0 ? _disabledIcon : _normalIcon;
+        ApplyMainIcon();
+    }
+
+    private nint _baseIcon;
+    private nint _progressIcon;
+
+    /// <summary>
+    /// Pone en el icono principal el progreso de las copias (0: vuelve el icono de MegaCopier). Lo usa la versión de la
+    /// Store, que no puede dejar a la vista los iconos de progreso: así el progreso se ve donde el usuario puso el
+    /// principal. El icono pasa a ser de la bandeja: lo destruye al cambiarlo o quitarlo.
+    /// </summary>
+    public void SetMainProgress(nint icon)
+    {
+        if (_disposed)
+        {
+            if (icon != 0)
+            {
+                DestroyIcon(icon);
+            }
+
+            return;
+        }
+
+        nint old = _progressIcon;
+        _progressIcon = icon;
+        ApplyMainIcon();
+        if (old != 0)
+        {
+            DestroyIcon(old);
+        }
+    }
+
+    private void ApplyMainIcon()
+    {
+        nint icon = _progressIcon != 0 ? _progressIcon : _baseIcon;
+        if (icon == _icon || _disposed)
         {
             return;
         }

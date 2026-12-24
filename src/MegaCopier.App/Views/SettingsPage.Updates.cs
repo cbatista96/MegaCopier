@@ -36,6 +36,11 @@ public sealed partial class SettingsPage
 
     private void BuildUpdatesSection()
     {
+        if (Engine.StoreInstallation.IsCurrent)
+        {
+            BuildStoreUpdatesSection();
+            return;
+        }
         UpdatesBreadcrumb.LayoutUpdated += (_, _) => AlignBreadcrumbChevrons();
         SearchBox.SizeChanged += (_, _) => AlignUpdateHeader();
         var content = new StackPanel { Spacing = 0 };
@@ -143,6 +148,25 @@ public sealed partial class SettingsPage
         };
     }
 
+    private void BuildStoreUpdatesSection()
+    {
+        _updateLanding = new StackPanel { Spacing = 12 };
+        _updateHistory = new StackPanel();
+        _updateVersionPage = new StackPanel();
+        var content = new StackPanel { Spacing = 12 };
+        content.Children.Add(UpdateText("Updates_StoreTitle", "McTitle"));
+        content.Children.Add(UpdateText("Updates_StoreDescription", "McSecondary"));
+        var open = new Button { Content = L.Get("Updates_StoreOpen"), HorizontalAlignment = HorizontalAlignment.Left,
+            Style = (Style)Application.Current.Resources["McAccentButton"] };
+        open.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-windows-store://pdp/?ProductId=9N9FS82MNV4R"));
+        content.Children.Add(open);
+        _updateLanding.Children.Add(UpdateCard(content));
+        Sec_Updates.Children.Add(_updateLanding);
+        Sec_Updates.Children.Add(_updateHistory);
+        Sec_Updates.Children.Add(_updateVersionPage);
+        SetUpdateView(0);
+    }
+
     private Border UpdateToggle(string title, string description, string glyph, Func<bool> read, Action<bool> write)
     {
         var row = new Grid { ColumnSpacing = 12 };
@@ -187,6 +211,7 @@ public sealed partial class SettingsPage
 
     private void RefreshUpdates()
     {
+        if (Engine.StoreInstallation.IsCurrent) return;
         if (_app.Updates is not { } u) return;
         if (_updatesBadge is not null) _updatesBadge.Visibility = u.Badge ? Visibility.Visible : Visibility.Collapsed;
         var phase = u.Phase;

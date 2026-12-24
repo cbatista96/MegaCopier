@@ -1525,6 +1525,9 @@ Crash_LastReport	Переглянути останній локальний зв
 Updates_Search	Перевірити оновлення
 Updates_Unknown	Перевірити оновлення MegaCopier
 Updates_SearchDescription	Пошук нової версії без переривання копіювання.
+Updates_StoreTitle	Оновлення Microsoft Store
+Updates_StoreDescription	Оновлення цієї інсталяції керуються Microsoft Store.
+Updates_StoreOpen	Відкрити Microsoft Store
 Updates_Searching	Перевірка оновлень…
 Updates_Current	MegaCopier оновлено
 Updates_CurrentAction	У вас актуальна версія

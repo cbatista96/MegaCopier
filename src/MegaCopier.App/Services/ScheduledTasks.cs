@@ -155,7 +155,7 @@ internal static class ScheduledTasks
         return error;
     }
 
-    private static string TaskName(string name) => $"MegaCopier - {name}";
+    private static string TaskName(string name) => $"{(Engine.StoreInstallation.IsCurrent ? "MegaCopier Store" : "MegaCopier")} - {name}";
 
     private static string? Run(List<string> arguments)
     {

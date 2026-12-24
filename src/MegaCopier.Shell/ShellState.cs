@@ -10,12 +10,16 @@ public static class ShellState
 {
     private const string Key = @"Software\MegaCopier";
 
-    public static void SetEnabled(bool enabled)
+    public static void SetEnabled(bool enabled, bool store = false) => SetValue("Enabled", enabled, store);
+
+    public static void SetMenuEnabled(bool enabled) => SetValue("MenuEnabled", enabled, store: true);
+
+    private static void SetValue(string name, bool enabled, bool store)
     {
         try
         {
-            using var key = Registry.CurrentUser.CreateSubKey(Key);
-            key.SetValue("Enabled", enabled ? 1 : 0, RegistryValueKind.DWord);
+            using var key = Registry.CurrentUser.CreateSubKey(store ? Key + "-Store" : Key);
+            key.SetValue(name, enabled ? 1 : 0, RegistryValueKind.DWord);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

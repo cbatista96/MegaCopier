@@ -1533,6 +1533,9 @@
   <data name="Updates_Search" xml:space="preserve"><value>更新を確認</value></data>
   <data name="Updates_Unknown" xml:space="preserve"><value>MegaCopierの更新を確認</value></data>
   <data name="Updates_SearchDescription" xml:space="preserve"><value>コピーを中断せずに新しいバージョンを確認します。</value></data>
+  <data name="Updates_StoreTitle" xml:space="preserve"><value>Microsoft Store の更新</value></data>
+  <data name="Updates_StoreDescription" xml:space="preserve"><value>このインストールの更新は Microsoft Store が管理します。</value></data>
+  <data name="Updates_StoreOpen" xml:space="preserve"><value>Microsoft Store を開く</value></data>
   <data name="Updates_Searching" xml:space="preserve"><value>更新を確認しています…</value></data>
   <data name="Updates_Current" xml:space="preserve"><value>MegaCopierは最新です</value></data>
   <data name="Updates_CurrentAction" xml:space="preserve"><value>最新の状態です</value></data>

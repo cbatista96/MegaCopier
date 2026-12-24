@@ -56,7 +56,7 @@ internal static class LanguageSetting
     {
         try
         {
-            using var key = Registry.CurrentUser.CreateSubKey(Key);
+            using var key = Registry.CurrentUser.CreateSubKey(Engine.StoreInstallation.IsCurrent ? Key + "-Store" : Key);
             key.SetValue("Language", language);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

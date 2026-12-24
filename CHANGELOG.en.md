@@ -9,6 +9,16 @@ Illustrations show the current development interface. Spanish notes use Spanish 
 
 ## [Unreleased]
 
+### Changed
+
+- Preparation for an additional Microsoft Store distribution: separate settings and communication, Store-managed updates, and independent menu registration. The Store version is still being tested.
+- Tray-icon promotion checks MegaCopier's UID and executable path read-only first, then requests write access only for the matching entry.
+- In the Store version, MegaCopier's own tray icon shows the overall progress of running copies. Windows decides whether its icons appear next to the clock: if you keep the MegaCopier icon visible, the progress is visible too. Per-copy icons start in the hidden-icons area until you drag them next to the clock; Windows remembers that choice. The Store package no longer requests special registry permissions.
+
+### Fixed
+
+- The Microsoft Store test version stays running when right-clicking in File Explorer. The package now declares the packaged desktop application runtime so opening a context menu does not close MegaCopier.
+
 ## [1.9.0] - 2026-10-27
 
 ### Highlights

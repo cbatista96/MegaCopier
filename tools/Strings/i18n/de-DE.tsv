@@ -1525,6 +1525,9 @@ Crash_LastReport	Letzten lokalen Bericht ansehen
 Updates_Search	Nach Updates suchen
 Updates_Unknown	Nach MegaCopier-Updates suchen
 Updates_SearchDescription	Eine neue Version suchen, ohne Kopiervorgänge zu unterbrechen.
+Updates_StoreTitle	Microsoft Store-Updates
+Updates_StoreDescription	Der Microsoft Store verwaltet die Updates dieser Installation.
+Updates_StoreOpen	Microsoft Store öffnen
 Updates_Searching	Updates werden gesucht…
 Updates_Current	MegaCopier ist aktuell
 Updates_CurrentAction	Du bist auf dem neuesten Stand
