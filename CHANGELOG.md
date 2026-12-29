@@ -9,6 +9,8 @@ Las ilustraciones muestran la interfaz de desarrollo actual. Las notas en españ
 
 ## [Sin publicar]
 
+## [1.9.3] - 2026-12-28
+
 ### Resumen
 
 - Mover archivos es más seguro: si en el destino ya hay uno con el mismo nombre, tamaño y fecha, MegaCopier compara el contenido antes de borrar el original. Al mover desde un móvil, un servidor o una nube solo se quita lo que se ha copiado, no la carpeta entera.
@@ -972,7 +974,8 @@ Primera versión pública.
 - Aviso SMART, avisos por correo y webhook, control desde el móvil y servidor MCP para asistentes de IA.
 - Consola `mcopy`, modo portátil, 14 idiomas, 11 temas y accesibilidad con lectores de pantalla.
 
-[Sin publicar]: https://github.com/cbatista96/MegaCopier/compare/v1.9.0...HEAD
+[Sin publicar]: https://github.com/cbatista96/MegaCopier/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/cbatista96/MegaCopier/compare/v1.9.0...v1.9.3
 [1.9.0]: https://github.com/cbatista96/MegaCopier/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/cbatista96/MegaCopier/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/cbatista96/MegaCopier/compare/v1.7.0...v1.7.1

@@ -9,6 +9,8 @@ Illustrations show the current development interface. Spanish notes use Spanish 
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-28
+
 ### Highlights
 
 - Moving files is safer: if the destination already has one with the same name, size and date, MegaCopier compares the contents before deleting the original. Moving from a phone, server or cloud only removes what was copied, not the whole folder.
@@ -780,7 +782,8 @@ First public release.
 - SMART alerts, email and webhook notifications, mobile control, and an MCP server for AI assistants.
 - `mcopy` command line, portable mode, 14 languages, 11 themes, and screen-reader accessibility.
 
-[Unreleased]: https://github.com/cbatista96/MegaCopier/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/cbatista96/MegaCopier/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/cbatista96/MegaCopier/compare/v1.9.0...v1.9.3
 [1.9.0]: https://github.com/cbatista96/MegaCopier/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/cbatista96/MegaCopier/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/cbatista96/MegaCopier/compare/v1.7.0...v1.7.1
