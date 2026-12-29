@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>En erreur</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>En attente</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Ignorés</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Filtrer la liste</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Masquer les terminés</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Liste</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Mettre à la fin</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Chaque jour</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Chaque semaine</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Enregistrer comme tâche</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fréquence de la tâche</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Tâche « {0} » enregistrée : elle s&apos;exécutera le {2} à {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Tâche « {0} » enregistrée : elle s&apos;exécutera chaque jour à {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Tâche « {0} » enregistrée : elle s&apos;exécutera chaque semaine, le même jour que le {2}, à {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Pour l’exécuter sans session, mcopy.exe doit se trouver à côté de MegaCopier (l’installateur l’inclut).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Personnaliser</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Dossiers</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sens de la synchronisation</value></data>
 </root>

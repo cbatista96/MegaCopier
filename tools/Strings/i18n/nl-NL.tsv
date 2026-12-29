@@ -160,6 +160,7 @@ Files_FilterDone.Text	Gekopieerd
 Files_FilterErrors.Text	Met fouten
 Files_FilterPending.Text	In behandeling
 Files_FilterSkipped.Text	Overgeslagen
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Lijst filteren
 Files_HideFinished.Text	Voltooide verbergen
 Files_Menu.Text	Lijst
 Files_MoveBottom.Text	Naar het einde
@@ -606,6 +607,7 @@ Task_Once.Content	Eenmalig
 Task_Daily.Content	Dagelijks
 Task_Weekly.Content	Wekelijks
 Task_Save.Text	Als taak opslaan
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Frequentie van de taak
 Task_SavedOnce	Taak '{0}' opgeslagen: wordt uitgevoerd op {2} om {1}.
 Task_SavedDaily	Taak '{0}' opgeslagen: wordt dagelijks uitgevoerd om {1}.
 Task_SavedWeekly	Taak '{0}' opgeslagen: wordt wekelijks uitgevoerd, op dezelfde weekdag als {2}, om {1}.
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	Ook uitvoeren als niemand is aangemeld (zonder venster)
 Task_NoCli	Zonder sessie is mcopy.exe naast MegaCopier nodig (het installatieprogramma bevat het).
 Settings_ToolbarCustomize.Text	Aanpassen
 Status_Folders.Text	Mappen
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Synchronisatierichting

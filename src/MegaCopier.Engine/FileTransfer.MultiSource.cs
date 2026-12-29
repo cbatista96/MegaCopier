@@ -45,12 +45,14 @@ internal sealed partial class FileTransfer
         var retry = new ConcurrentQueue<long>();
         Exception? primaryFailure = null;
         int alive = usable.Count + 1;
+        bool created = false, incomplete = false;
         var result = new FileTransferResult { BytesTransferred = length, Sources = usable.Count + 1 };
         _current = result;
         try
         {
             using (var destination = File.OpenHandle(partialPath, FileMode.Create, FileAccess.Write, FileShare.None, FileOptions.None, length))
             {
+                created = true;
                 void Worker(string path, bool primary)
                 {
                     long segment = -1;
@@ -114,11 +116,25 @@ internal sealed partial class FileTransfer
                 Task.WaitAll(workers, cancellationToken);
                 if (!retry.IsEmpty)
                 {
-                    // Todos los que quedaban fallaron con trozos pendientes: que lo intente el camino normal.
-                    throw primaryFailure ?? new IOException(sourcePath);
-                }
+                    if (primaryFailure is not null)
+                    {
+                        throw primaryFailure;
+                    }
 
-                RandomAccess.FlushToDisk(destination);
+                    incomplete = true;
+                }
+                else
+                {
+                    RandomAccess.FlushToDisk(destination);
+                }
+            }
+
+            if (incomplete)
+            {
+                // Una copia alternativa falló cuando el original ya había hecho todo lo suyo: lo hace el camino normal.
+                IoHelpers.DeleteIfExists(partialPath);
+                _progress.RestartFile();
+                return null;
             }
 
             if (_options.Verify || CopyEngine.ReadHashStream(sourcePath) is not null)
@@ -134,6 +150,7 @@ internal sealed partial class FileTransfer
                 if (!string.Equals(result.SourceHash, result.DestinationHash, StringComparison.OrdinalIgnoreCase))
                 {
                     IoHelpers.DeleteIfExists(partialPath);
+                    _progress.RestartFile();
                     return null; // alguna copia alternativa no era igual: se copia otra vez solo del original
                 }
             }
@@ -142,6 +159,7 @@ internal sealed partial class FileTransfer
             if (File.Exists(destinationPath))
             {
                 File.SetAttributes(destinationPath, FileAttributes.Normal);
+                Replacing?.Invoke(destinationPath);
             }
 
             File.Move(partialPath, destinationPath, overwrite: true);
@@ -150,7 +168,11 @@ internal sealed partial class FileTransfer
         }
         catch
         {
-            IoHelpers.DeleteIfExists(partialPath);
+            if (created)
+            {
+                IoHelpers.DeleteIfExists(partialPath);
+            }
+
             throw;
         }
     }

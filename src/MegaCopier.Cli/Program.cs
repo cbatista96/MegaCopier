@@ -768,7 +768,7 @@ internal static partial class Cli
                 }
             }
 
-            PrintSummary(result);
+            PrintSummary(result, options.DryRun);
             if (options.DryRun)
             {
                 Console.WriteLine("  " + Texts.Get("C_DryRunNote"));
@@ -849,8 +849,21 @@ internal static partial class Cli
         }
     }
 
-    private static void PrintSummary(CopyJobResult result)
+    private static void PrintSummary(CopyJobResult result, bool dryRun = false)
     {
+        // Simular no copia nada: ni tiempo, ni velocidad, ni «copiados».
+        if (dryRun)
+        {
+            Console.WriteLine("  " + Texts.F("C_DryRunSummary", result.FilesCopied, result.FilesSkipped, result.Failures.Count));
+            Console.WriteLine("  " + Texts.F("C_DryRunBytes", Format.Bytes(result.BytesTransferred)));
+            foreach (var failure in result.Failures)
+            {
+                Console.WriteLine($"  ✗ {failure.Source}: {failure.Message}");
+            }
+
+            return;
+        }
+
         double seconds = Math.Max(result.Elapsed.TotalSeconds, 0.001);
         Console.WriteLine(Texts.F("C_DoneIn", result.Elapsed.ToString(@"hh\:mm\:ss\.f")));
         Console.WriteLine("  " + Texts.F("C_Summary", result.FilesCopied, result.FilesResumed, result.FilesSkipped, result.Failures.Count));

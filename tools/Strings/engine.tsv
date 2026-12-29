@@ -200,6 +200,8 @@ C_ConflictPrompt	[r]eemplazar, [o]mitir, [c]onservar ambos (mayúscula = para to
 C_ConflictKeys	roc	rsk
 C_DoneIn	Terminado en {0}	Finished in {0}
 C_Summary	Copiados: {0} (reanudados: {1})   Omitidos: {2}   Errores: {3}	Copied: {0} (resumed: {1})   Skipped: {2}   Errors: {3}
+C_DryRunSummary	Se copiarían: {0}   Se omitirían: {1}   Errores: {2}	Would copy: {0}   Would skip: {1}   Errors: {2}
+C_DryRunBytes	Datos que se copiarían: {0}	Data that would be copied: {0}
 C_Transferred	Transferido: {0}   Sin recopiar gracias a la reanudación: {1}	Transferred: {0}   Not copied again thanks to resuming: {1}
 C_AverageSpeed	Velocidad media: {0}/s	Average speed: {0}/s
 C_Blocks	Bloques descartados al reanudar: {0}   Bloques reparados en la verificación: {1}	Blocks discarded on resume: {0}   Blocks repaired by verification: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	La orden de antes de empezar falló ({1}), así que la copia no e
 C_UsageExtras	Más opciones:\n  --max-depth <n>        Niveles de subcarpetas (0 = solo la carpeta)\n  --archive              Solo lo marcado como modificado, y quita la marca (incremental)\n  --dst                  Una hora justa de diferencia cuenta como igual (cambio de horario)\n  --keep-compression     Conserva la compresión NTFS\n  --flatten              Todo a la carpeta de destino, sin subcarpetas\n  --keep-paths           Recrea las carpetas desde la que tienen en común los orígenes\n  --rename <máscara>     Renombra al copiar: "*.bak", "copia de *.*"\n  --run-before "<orden>"     Se ejecuta antes de empezar; si falla, no se copia\n  Un archivo .mcignore en una carpeta dice qué no se copia nunca de ella.	More options:\n  --max-depth <n>        Subfolder levels (0 = only the folder)\n  --archive              Only what is marked as changed, then clear the mark (incremental)\n  --dst                  Exactly one hour of difference counts as equal (daylight saving)\n  --keep-compression     Keep NTFS compression\n  --flatten              Everything into the destination folder, without subfolders\n  --keep-paths           Recreate folders from the one the sources have in common\n  --rename <mask>        Rename while copying: "*.bak", "copy of *.*"\n  --run-before "<command>"   Runs before starting; if it fails, nothing is copied\n  A .mcignore file in a folder lists what is never copied from it.
 C_RunUsage	Uso: mcopy run <lista.mclist>  (hace una copia o tarea guardada, sin ventana)	Usage: mcopy run <list.mclist>  (runs a saved transfer or task, without a window)
 C_BadList	No se pudo leer la lista: {0}	The list could not be read: {0}
+E_MoveNotSame	No se movió: en el destino hay un archivo con el mismo tamaño y fecha, pero el contenido no es el mismo o no se pudo comparar. Se conservan los dos.	Not moved: the destination has a file with the same size and date, but its content is different or could not be compared. Both are kept.
+E_SyncUnreadable	No se pudo leer esta carpeta, así que su contenido no se sincroniza ni se borra en el otro lado: {0}	This folder could not be read, so its contents are neither synced nor deleted on the other side: {0}
+E_LogCopy	Copiar {0} archivos ({1}) a {2}	Copy {0} files ({1}) to {2}
+E_LogMove	Mover {0} archivos ({1}) a {2}	Move {0} files ({1}) to {2}
+E_LogDecrypt	Descifrar {0} archivos ({1}) en {2}	Decrypt {0} files ({1}) into {2}
+E_LogSend	Enviar {0} archivos ({1}) a {2}	Send {0} files ({1}) to {2}
+E_LogSent	Enviados: {0} ({1}). Ya estaban: {2}.	Sent: {0} ({1}). Already there: {2}.
+E_LogSync	Sincronizar {0} ⇄ {1}. Cambios: {2}.	Sync {0} ⇄ {1}. Changes: {2}.
+E_LogRetry	Reintentando ({0}/{1}): {2}	Retrying ({0}/{1}): {2}
+E_LogFolder	No se pudieron copiar las fechas o los atributos de la carpeta: {0}	The folder’s dates or attributes could not be copied: {0}

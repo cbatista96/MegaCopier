@@ -164,6 +164,14 @@ public partial class App : Application
                 _awaitingAnswer.TryAdd(job, 0);
             }
         };
+
+        // Una copia que sale de la lista se suelta (con su lista de archivos): si no, la memoria crecería con cada una.
+        // Después de lo que ya esté pendiente en la interfaz, que aún puede preguntar por su ventana.
+        Queue.JobRemoved += job => Dispatcher.TryEnqueue(() =>
+        {
+            _owners.TryRemove(job, out _);
+            _awaitingAnswer.TryRemove(job, out _);
+        });
         _window = new MainWindow(this);
         _window.ApplyTheme(theme);
         ApplySettings();
@@ -1354,7 +1362,7 @@ public partial class App : Application
         _taskbar?.Update(state, (ulong)done, (ulong)total);
 
         double speed = running.Where(j => j.State == CopyJobState.Running).Sum(j => j.Progress?.BytesPerSecond ?? 0);
-        string percent = total > 0 ? $"{100.0 * done / total:0}%" : "…";
+        string percent = total > 0 ? $"{Format.PercentValue((double)done / total, decimals: 0)}%" : "…";
         string copies = running.Count == 1 ? L.Get("Tray_OneJob") : L.F("Tray_ManyJobs", running.Count);
         _tray?.SetTooltip($"MegaCopier · {copies} · {percent} · {Format.Speed(speed)}");
     }

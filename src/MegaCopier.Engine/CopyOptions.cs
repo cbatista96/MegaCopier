@@ -167,8 +167,8 @@ public sealed class CopyOptions
     /// <summary>Archivos de este tamaño o mayores usan journal y se pueden reanudar desde el último bloque.</summary>
     public long ResumableThreshold { get; set; } = 32L * MiB;
 
-    /// <summary>Al reanudar, cuántos de los últimos bloques confirmados se releen del destino para comprobar su hash.</summary>
-    public int ResumeVerifyChunks { get; set; } = 2;
+    /// <summary>Al reanudar, cuántos de los últimos bloques confirmados se releen del destino para comprobar su hash (por defecto, todos).</summary>
+    public int ResumeVerifyChunks { get; set; } = int.MaxValue;
 
     /// <summary>Relee todo el destino (sin caché) al terminar, compara hashes y repara los bloques dañados.</summary>
     public bool Verify { get; set; }

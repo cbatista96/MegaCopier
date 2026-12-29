@@ -160,6 +160,7 @@ Files_FilterDone.Text	Скопійовані
 Files_FilterErrors.Text	З помилками
 Files_FilterPending.Text	Очікують
 Files_FilterSkipped.Text	Пропущені
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Фільтр списку
 Files_HideFinished.Text	Приховувати завершені
 Files_Menu.Text	Список
 Files_MoveBottom.Text	У кінець
@@ -606,6 +607,7 @@ Task_Once.Content	Один раз
 Task_Daily.Content	Щодня
 Task_Weekly.Content	Щотижня
 Task_Save.Text	Зберегти як завдання
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Періодичність завдання
 Task_SavedOnce	Завдання «{0}» збережено: воно виконається {2} о {1}.
 Task_SavedDaily	Завдання «{0}» збережено: воно виконуватиметься щодня о {1}.
 Task_SavedWeekly	Завдання «{0}» збережено: воно виконуватиметься щотижня в той самий день тижня, що й {2}, о {1}.
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	Виконувати, навіть якщо ніхто н
 Task_NoCli	Для запуску без сеансу потрібен mcopy.exe поруч із MegaCopier (входить до інсталятора).
 Settings_ToolbarCustomize.Text	Налаштувати
 Status_Folders.Text	Папки
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Напрямок синхронізації

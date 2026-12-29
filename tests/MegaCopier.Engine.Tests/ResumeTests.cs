@@ -116,6 +116,124 @@ public sealed class ResumeTests : IDisposable
         TestFiles.AssertSameContent(_source, _destination);
     }
 
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(false, 3)]
+    [InlineData(true, 3)]
+    public void Un_byte_alterado_en_un_bloque_confirmado_antiguo_se_detecta_con_o_sin_verificar(bool verify, int chunk)
+    {
+        Crash(FaultPoint.AfterJournalAppend, chunk: 5, Options(verify: verify));
+
+        // Mismo tamaño, identidad y fecha: solo cambia un byte de un bloque confirmado que no es de los últimos.
+        using (var stream = new FileStream(_destination + ".mcpart", FileMode.Open, FileAccess.Write))
+        {
+            stream.Position = (chunk * Chunk) + 777;
+            stream.WriteByte(0xA5);
+        }
+
+        var result = Run(Options(verify: verify));
+
+        Assert.Equal(6 - chunk, result.ChunksRejectedOnResume);
+        Assert.Equal(chunk * Chunk, result.BytesResumed);
+        TestFiles.AssertSameContent(_source, _destination);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Parcial_truncado_a_tres_bloques_y_con_un_byte_alterado_no_publica_datos_incorrectos(bool verify)
+    {
+        Crash(FaultPoint.AfterJournalAppend, chunk: 5, Options(verify: verify));
+        File.WriteAllBytes(_destination, [9, 9, 9]); // destino anterior
+        byte[] previous = File.ReadAllBytes(_destination);
+
+        using (var stream = new FileStream(_destination + ".mcpart", FileMode.Open, FileAccess.Write))
+        {
+            stream.SetLength(3 * Chunk);
+            stream.Position = 777;
+            stream.WriteByte(0xA5);
+        }
+
+        var options = Options(verify: verify);
+        var result = Run(options);
+
+        Assert.True(result.Success);
+        Assert.Equal(0, result.BytesResumed);
+        Assert.NotEqual(previous, File.ReadAllBytes(_destination));
+        TestFiles.AssertSameContent(_source, _destination);
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(false, 3)]
+    [InlineData(true, 3)]
+    public void Un_byte_cambiado_en_el_origen_dentro_de_un_bloque_confirmado_se_recopia_desde_ese_bloque(bool verify, int chunk)
+    {
+        Crash(FaultPoint.AfterJournalAppend, chunk: 5, Options(verify: verify));
+
+        // Mismo tamaño, fecha e índice de archivo: el diario aún tiene los hashes de los datos antiguos.
+        var date = File.GetLastWriteTimeUtc(_source);
+        using (var stream = new FileStream(_source, FileMode.Open, FileAccess.ReadWrite))
+        {
+            stream.Position = (chunk * Chunk) + 777;
+            int old = stream.ReadByte();
+            stream.Position = (chunk * Chunk) + 777;
+            stream.WriteByte((byte)(old ^ 0xFF));
+        }
+
+        File.SetLastWriteTimeUtc(_source, date);
+
+        var result = Run(Options(verify: verify));
+
+        Assert.Equal(chunk * Chunk, result.BytesResumed);
+        TestFiles.AssertSameContent(_source, _destination);
+    }
+
+    public static TheoryData<int, int, bool> Cortes()
+    {
+        var data = new TheoryData<int, int, bool>();
+        foreach (var point in new[] { FaultPoint.AfterBlockWrite, FaultPoint.AfterChunkFlush, FaultPoint.AfterJournalAppend })
+        {
+            foreach (int chunk in new[] { 0, 6, 12 }) // primero, mitad y último (incompleto)
+            {
+                data.Add((int)point, chunk, false);
+                data.Add((int)point, chunk, true);
+            }
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Cortes))]
+    public void Dos_cortes_seguidos_en_cualquier_punto_no_duplican_ni_saltan_bytes(int point, int chunk, bool verify)
+    {
+        Crash((FaultPoint)point, chunk, Options(verify: verify));
+
+        Assert.False(File.Exists(_destination));
+        Assert.True(File.Exists(_destination + ".mcpart"));
+        Assert.True(File.Exists(_destination + ".mcjournal"));
+
+        long committed = (FaultPoint)point == FaultPoint.AfterJournalAppend ? Math.Min((chunk + 1) * Chunk, FileLength) : chunk * Chunk;
+        if (chunk + 2 <= 11)
+        {
+            Crash(FaultPoint.AfterJournalAppend, chunk + 2, Options(verify: verify));
+            committed = (chunk + 3) * Chunk;
+            Assert.False(File.Exists(_destination));
+        }
+
+        var result = Run(Options(verify: verify));
+
+        Assert.True(result.Success);
+        Assert.Equal(committed, result.BytesResumed);
+        Assert.Equal(FileLength, result.BytesResumed + result.BytesTransferred);
+        TestFiles.AssertSameContent(_source, _destination);
+        Assert.False(File.Exists(_destination + ".mcpart"));
+        Assert.False(File.Exists(_destination + ".mcjournal"));
+    }
+
     [Fact]
     public void Basura_al_final_del_journal_se_ignora()
     {

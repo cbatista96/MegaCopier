@@ -73,7 +73,7 @@ public sealed partial class CopyEngine
             var (totalBytes, totalFiles) = Files.Totals();
             progress.Start(totalBytes, totalFiles);
             _progress = progress;
-            Log(LogLevel.Info, $"Copiar {totalFiles} archivos ({FormatBytes(totalBytes)}) del dispositivo a {request.Destination}.");
+            Log(LogLevel.Info, Texts.F("E_LogCopy", totalFiles, FormatBytes(totalBytes), request.Destination));
             var throttle = new Throttle(() => _options.MaxBytesPerSecond);
 
             // Varias conexiones solo si todo viene del mismo servidor; si no, cada archivo con la de su origen.
@@ -100,14 +100,15 @@ public sealed partial class CopyEngine
                 tracker.EndFile();
             });
 
-            // Mover carpetas: si todo lo de dentro llegó bien, la carpeta entera se borra del móvil (como el Explorador).
+            // Mover carpetas: si todo lo de dentro llegó bien, se quitan las carpetas que han quedado vacías. Nunca se borra
+            // una carpeta con algo dentro: puede haber archivos fuera del filtro o recién creados que no se han copiado.
             if (_options.Move && !_options.DryRun)
             {
                 foreach (var (device, folder, items) in topFolders)
                 {
                     if (items.All(i => i.State is FileState.Copied or FileState.Verified || (i.State == FileState.Skipped && i.Message == Texts.Get("E_SkipIdentical"))))
                     {
-                        TryMtp(() => device.Delete(folder.Id, recursive: true));
+                        TryMtp(() => DeleteEmptyRemoteFolders(device, folder));
                     }
                 }
             }
@@ -125,6 +126,19 @@ public sealed partial class CopyEngine
         result.Elapsed = stopwatch.Elapsed;
         Log(LogLevel.Info, Texts.F("E_DoneCopy", result.Elapsed.ToString(@"hh\:mm\:ss"), result.FilesCopied, result.FilesSkipped, result.Failures.Count));
         return result;
+    }
+
+    private static void DeleteEmptyRemoteFolders(IRemoteStore device, RemoteItem folder)
+    {
+        foreach (var child in device.Children(folder.Id).Where(c => c.IsFolder))
+        {
+            DeleteEmptyRemoteFolders(device, child);
+        }
+
+        if (device.IsEmpty(folder.Id))
+        {
+            device.Delete(folder.Id, recursive: false);
+        }
     }
 
     private void PlanFolder(IRemoteStore device, RemoteItem folder, string sourcePath, string targetPath, string relative,
@@ -167,9 +181,16 @@ public sealed partial class CopyEngine
             switch (action)
             {
                 case MtpAction.Skip:
+                    bool remove = _options.Move && !_options.DryRun && reason == Texts.Get("E_SkipIdentical");
+                    if (remove && !SameRemoteContent(device, obj.Id, item.Destination, cancellationToken))
+                    {
+                        Fail(item, result, Texts.Get("E_MoveNotSame"), FileErrorKind.HashMismatch);
+                        return;
+                    }
+
                     result.FilesSkipped++;
                     Files.Update(item, FileState.Skipped, reason);
-                    if (_options.Move && !_options.DryRun && reason == Texts.Get("E_SkipIdentical"))
+                    if (remove)
                     {
                         TryMtp(() => device.Delete(obj.Id, recursive: false)); // ya está en el PC: moverlo es quitarlo del móvil
                     }
@@ -235,22 +256,23 @@ public sealed partial class CopyEngine
             File.SetLastWriteTimeUtc(partial, modified);
         }
 
-        File.Move(partial, item.Destination, overwrite: true);
+        // Se comprueba antes de ponerle su nombre: si algo falla, lo que hubiera en el destino sigue como estaba.
         item.SourceHash = hasher.Finish();
-
-        if (_options.Verify && !VerifyLocal(item))
+        if (_options.Verify && !VerifyLocal(item, partial, cancellationToken))
         {
             result.Failures.Add(new FileFailure(item.Source, Texts.Get("E_HashMismatch"), FileErrorKind.ChecksumMismatch));
             return;
         }
 
         // "Volver a leer el original": un cable o un móvil que entregan mal un byte no se notan comparando solo el PC.
-        if (_options.VerifySource && !string.Equals(HashDeviceObject(device, obj.Id), item.SourceHash, StringComparison.OrdinalIgnoreCase))
+        if (_options.VerifySource && !string.Equals(HashDeviceObject(device, obj.Id, cancellationToken), item.SourceHash, StringComparison.OrdinalIgnoreCase))
         {
-            IoHelpers.DeleteIfExists(item.Destination);
+            IoHelpers.DeleteIfExists(partial);
             Fail(item, result, Texts.Get("E_SourceChanged"), FileErrorKind.ChecksumMismatch);
             return;
         }
+
+        File.Move(partial, item.Destination, overwrite: true);
 
         result.FilesCopied++;
         result.BytesTransferred += copied;
@@ -262,43 +284,56 @@ public sealed partial class CopyEngine
         }
     }
 
-    private string HashDeviceObject(IRemoteStore device, string objectId)
+    private string HashDeviceObject(IRemoteStore device, string objectId, CancellationToken cancellationToken)
+    {
+        using var stream = device.OpenRead(objectId);
+        return HashStream(stream, cancellationToken);
+    }
+
+    private string HashStream(Stream stream, CancellationToken cancellationToken)
     {
         var hasher = FileHasher.Create(_options.HashAlgorithm == FileHashAlgorithm.None ? FileHashAlgorithm.XxHash3 : _options.HashAlgorithm)!;
-        using (var stream = device.OpenRead(objectId))
+        byte[] buffer = GC.AllocateUninitializedArray<byte>(1 << 20, pinned: true); // fija: sirve también para leer sin caché
+        int read;
+        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
         {
-            byte[] buffer = new byte[1 << 20];
-            int read;
-            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                hasher.Append(buffer.AsSpan(0, read));
-            }
+            cancellationToken.ThrowIfCancellationRequested();
+            Controller.WaitIfPaused(cancellationToken);
+            hasher.Append(buffer.AsSpan(0, read));
         }
 
         return hasher.Finish();
     }
 
-    /// <summary>Relee sin caché lo escrito en el PC y lo compara con el hash calculado al leer del dispositivo.</summary>
-    private bool VerifyLocal(TransferItem item)
+    /// <summary>
+    /// Si el archivo del PC y el del otro sitio tienen el mismo contenido. Al mover, que coincidan nombre, tamaño y fecha
+    /// no basta para borrar el original.
+    /// </summary>
+    private bool SameRemoteContent(IRemoteStore device, string objectId, string path, CancellationToken cancellationToken)
     {
-        var hasher = FileHasher.Create(_options.HashAlgorithm == FileHashAlgorithm.None ? FileHashAlgorithm.XxHash3 : _options.HashAlgorithm)!;
-        using (var stream = new FileStream(item.Destination, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan | (FileOptions)0x20000000 /* sin caché */))
+        if (objectId.Length == 0)
         {
-            byte[] buffer = GC.AllocateUninitializedArray<byte>(1 << 20, pinned: true);
-            int read;
-            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                hasher.Append(buffer.AsSpan(0, read));
-            }
+            return false; // otra conexión lo está subiendo ahora mismo: no hay nada comprobado
         }
 
-        item.DestinationHash = hasher.Finish();
+        using var local = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
+        return string.Equals(HashStream(local, cancellationToken), HashDeviceObject(device, objectId, cancellationToken), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Relee sin caché lo escrito en el PC y lo compara con el hash calculado al leer del dispositivo.</summary>
+    private bool VerifyLocal(TransferItem item, string path, CancellationToken cancellationToken)
+    {
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan | (FileOptions)0x20000000 /* sin caché */))
+        {
+            item.DestinationHash = HashStream(stream, cancellationToken);
+        }
+
         if (string.Equals(item.DestinationHash, item.SourceHash, StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
 
-        IoHelpers.DeleteIfExists(item.Destination);
+        IoHelpers.DeleteIfExists(path);
         Files.Update(item, FileState.Failed, Texts.Get("E_HashMismatch"), FileErrorKind.ChecksumMismatch);
         Log(LogLevel.Error, Texts.Get("E_HashMismatch"), item.Source);
         return false;
@@ -375,7 +410,7 @@ public sealed partial class CopyEngine
         var (totalBytes, totalFiles) = Files.Totals();
         progress.Start(totalBytes, totalFiles);
         _progress = progress;
-        Log(LogLevel.Info, $"Copiar {totalFiles} archivos ({FormatBytes(totalBytes)}) a {RemotePath.Display(request.Destination)}.");
+        Log(LogLevel.Info, Texts.F("E_LogCopy", totalFiles, FormatBytes(totalBytes), RemotePath.Display(request.Destination)));
 
         // Las carpetas ya están creadas y listadas: las conexiones solo consultan lo ya sabido (y ninguna usa la
         // conexión principal para crear o listar mientras otra sube).
@@ -431,6 +466,7 @@ public sealed partial class CopyEngine
         Monitor.Enter(siblings);
         bool locked = true;
         RemoteItem? placeholder = null;
+        RemoteItem? previous = null; // lo que se va a sustituir y sigue en su sitio hasta que llegue lo nuevo
         try
         {
             string name = RemotePath.Name(item.Destination);
@@ -441,9 +477,18 @@ public sealed partial class CopyEngine
                 switch (action)
                 {
                     case MtpAction.Skip:
+                        Monitor.Exit(siblings); // comparar puede tardar: las demás conexiones siguen
+                        locked = false;
+                        bool remove = _options.Move && !_options.DryRun && reason == Texts.Get("E_SkipIdentical");
+                        if (remove && !SameRemoteContent(device, existing.Id, item.Source, cancellationToken))
+                        {
+                            Fail(item, result, Texts.Get("E_MoveNotSame"), FileErrorKind.HashMismatch);
+                            return;
+                        }
+
                         result.FilesSkipped++;
                         Files.Update(item, FileState.Skipped, reason);
-                        if (_options.Move && !_options.DryRun && reason == Texts.Get("E_SkipIdentical"))
+                        if (remove)
                         {
                             File.Delete(item.Source);
                         }
@@ -472,13 +517,18 @@ public sealed partial class CopyEngine
             if (existing is not null)
             {
                 siblings.Remove(existing);
+                if (device.Replacing != RemoteReplace.DeleteFirst)
+                {
+                    previous = existing;
+                    name = existing.Name; // con sus mismas mayúsculas: en algunos servidores serían dos archivos
+                }
             }
 
             placeholder = new RemoteItem("", name, false, item.Length, DateTime.UtcNow);
             siblings.Add(placeholder);
             Monitor.Exit(siblings);
             locked = false;
-            if (existing is not null)
+            if (existing is not null && previous is null)
             {
                 device.Delete(existing.Id, recursive: false);
             }
@@ -507,13 +557,18 @@ public sealed partial class CopyEngine
 
             if (_options.Verify && id.Length > 0)
             {
-                item.DestinationHash = HashDeviceObject(device, id);
+                item.DestinationHash = HashDeviceObject(device, id, cancellationToken);
                 if (!string.Equals(item.DestinationHash, item.SourceHash, StringComparison.OrdinalIgnoreCase))
                 {
                     TryMtp(() => device.Delete(id, recursive: false));
                     Fail(item, result, Texts.Get("E_HashMismatch"), FileErrorKind.ChecksumMismatch);
                     return;
                 }
+            }
+
+            if (previous is not null && device.Replacing == RemoteReplace.DeleteAfter)
+            {
+                TryMtp(() => device.Delete(previous.Id, recursive: false)); // lo nuevo ya está completo
             }
 
             result.FilesCopied++;
@@ -535,6 +590,10 @@ public sealed partial class CopyEngine
                 lock (siblings)
                 {
                     siblings.Remove(placeholder); // la subida falló: el nombre queda libre
+                    if (previous is not null)
+                    {
+                        siblings.Add(previous);
+                    }
                 }
             }
         }

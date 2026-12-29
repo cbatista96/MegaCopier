@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>Mit Fehlern</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Übersprungen</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Liste filtern</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Fertige ausblenden</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Liste</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Ans Ende</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Täglich</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Wöchentlich</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Als Aufgabe speichern</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Häufigkeit der Aufgabe</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Aufgabe „{0}“ gespeichert: Sie läuft am {2} um {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Aufgabe „{0}“ gespeichert: Sie läuft täglich um {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Aufgabe „{0}“ gespeichert: Sie läuft wöchentlich am selben Wochentag wie der {2} um {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Ohne Sitzung wird mcopy.exe neben MegaCopier benötigt (das Installationsprogramm enthält es).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Anpassen</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Synchronisierungsrichtung</value></data>
 </root>

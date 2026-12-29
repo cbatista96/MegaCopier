@@ -35,6 +35,8 @@ internal sealed class DropboxStore : IRemoteStore
         return request;
     }
 
+    public RemoteReplace Replacing => RemoteReplace.Overwrites;
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         var items = new List<RemoteItem>();

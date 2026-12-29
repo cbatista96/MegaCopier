@@ -34,6 +34,10 @@ public sealed partial class OptionsTab : UserControl
         {
             HashBox.Items.Add(new ComboBoxItem { Content = HashName(hash) });
         }
+
+        // Aquí no llevan título visible (sí en Ajustes): sin nombre, el lector de pantalla solo decía el valor elegido.
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ConflictBox, L.Get("ConflictTitle/Text"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(HashBox, L.Get("Settings_HashTitle/Text"));
     }
 
     public JobViewModel? Job

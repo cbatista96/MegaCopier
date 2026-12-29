@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>With errors</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Pending</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Filter the list</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Hide finished</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>List</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Move to bottom</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Every day</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Every week</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Save as task</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Task frequency</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Task &quot;{0}&quot; saved: it will run on {2} at {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Task &quot;{0}&quot; saved: it will run every day at {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Task &quot;{0}&quot; saved: it will run every week, on the same weekday as {2}, at {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Running without a session needs mcopy.exe next to MegaCopier (the installer includes it).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Customize</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Folders</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sync direction</value></data>
 </root>

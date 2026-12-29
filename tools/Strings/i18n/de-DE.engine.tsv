@@ -200,6 +200,8 @@ C_ConflictPrompt	[e]rsetzen, [ü]berspringen, [b]eide behalten (Großbuchstabe =
 C_ConflictKeys	eüb
 C_DoneIn	Fertig in {0}
 C_Summary	Kopiert: {0} (fortgesetzt: {1})   Übersprungen: {2}   Fehler: {3}
+C_DryRunSummary	Würde kopieren: {0}   Würde überspringen: {1}   Fehler: {2}
+C_DryRunBytes	Zu kopierende Daten: {0}
 C_Transferred	Übertragen: {0}   Dank Fortsetzen nicht erneut kopiert: {1}
 C_AverageSpeed	Durchschnittliche Geschwindigkeit: {0}/s
 C_Blocks	Beim Fortsetzen verworfene Blöcke: {0}   Bei der Prüfung reparierte Blöcke: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	Der Befehl vor dem Start ist fehlgeschlagen ({1}), daher startet 
 C_UsageExtras	Weitere Optionen:\n  --max-depth <n>        Unterordnerebenen (0 = nur der Ordner)\n  --archive              Nur als geändert Markiertes, danach Markierung entfernen\n  --dst                  Genau eine Stunde Unterschied gilt als gleich (Zeitumstellung)\n  --keep-compression     NTFS-Komprimierung beibehalten\n  --flatten              Alles in den Zielordner, ohne Unterordner\n  --keep-paths           Ordner ab dem gemeinsamen Ordner der Quellen nachbilden\n  --rename <Maske>       Beim Kopieren umbenennen: "*.bak", "Kopie von *.*"\n  --run-before "<Befehl>"    Läuft vor dem Start; bei Fehler wird nichts kopiert\n  Eine .mcignore-Datei in einem Ordner nennt, was nie daraus kopiert wird.
 C_RunUsage	Verwendung: mcopy run <liste.mclist>  (führt eine gespeicherte Kopie oder Aufgabe ohne Fenster aus)
 C_BadList	Die Liste konnte nicht gelesen werden: {0}
+E_MoveNotSame	Nicht verschoben: Am Ziel gibt es eine Datei mit gleicher Größe und gleichem Datum, aber ihr Inhalt ist anders oder konnte nicht verglichen werden. Beide bleiben erhalten.
+E_SyncUnreadable	Dieser Ordner konnte nicht gelesen werden; sein Inhalt wird daher weder synchronisiert noch auf der anderen Seite gelöscht: {0}
+E_LogCopy	{0} Dateien ({1}) nach {2} kopieren
+E_LogMove	{0} Dateien ({1}) nach {2} verschieben
+E_LogDecrypt	{0} Dateien ({1}) nach {2} entschlüsseln
+E_LogSend	{0} Dateien ({1}) an {2} senden
+E_LogSent	Gesendet: {0} ({1}). Bereits vorhanden: {2}.
+E_LogSync	{0} ⇄ {1} synchronisieren. Änderungen: {2}.
+E_LogRetry	Neuer Versuch ({0}/{1}): {2}
+E_LogFolder	Datum oder Attribute des Ordners konnten nicht kopiert werden: {0}

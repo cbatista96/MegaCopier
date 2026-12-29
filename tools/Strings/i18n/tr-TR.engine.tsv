@@ -200,6 +200,8 @@ C_ConflictPrompt	[d]eğiştir, [a]tla, [i]kisini de tut (büyük harf = tümü i
 C_ConflictKeys	dai
 C_DoneIn	{0} içinde bitti
 C_Summary	Kopyalanan: {0} (sürdürülen: {1})   Atlanan: {2}   Hata: {3}
+C_DryRunSummary	Kopyalanacak: {0}   Atlanacak: {1}   Hata: {2}
+C_DryRunBytes	Kopyalanacak veri: {0}
 C_Transferred	Aktarılan: {0}   Sürdürme sayesinde yeniden kopyalanmayan: {1}
 C_AverageSpeed	Ortalama hız: {0}/sn
 C_Blocks	Sürdürürken atılan bloklar: {0}   Doğrulamanın onardığı bloklar: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	Başlamadan önceki komut başarısız oldu ({1}), bu nedenle kop
 C_UsageExtras	Diğer seçenekler:\n  --max-depth <n>        Alt klasör düzeyleri (0 = yalnızca klasör)\n  --archive              Yalnızca değişti olarak işaretlenenler, sonra işareti kaldır\n  --dst                  Tam bir saat fark aynı sayılır (yaz saati)\n  --keep-compression     NTFS sıkıştırmasını koru\n  --flatten              Her şey hedef klasöre, alt klasörler olmadan\n  --keep-paths           Klasörleri kaynakların ortak klasöründen yeniden oluştur\n  --rename <maske>       Kopyalarken yeniden adlandır: "*.bak", "kopya *.*"\n  --run-before "<komut>"     Başlamadan önce çalışır; başarısız olursa kopyalanmaz\n  Bir klasördeki .mcignore dosyası oradan asla kopyalanmayacakları söyler.
 C_RunUsage	Kullanım: mcopy run <liste.mclist>  (kayıtlı bir kopyayı veya görevi pencere olmadan çalıştırır)
 C_BadList	Liste okunamadı: {0}
+E_MoveNotSame	Taşınmadı: hedefte aynı boyut ve tarihte bir dosya var, ancak içeriği farklı veya karşılaştırılamadı. İkisi de korunuyor.
+E_SyncUnreadable	Bu klasör okunamadı; bu nedenle içeriği eşitlenmiyor ve diğer taraftan silinmiyor: {0}
+E_LogCopy	{0} dosya ({1}) şuraya kopyalanacak: {2}
+E_LogMove	{0} dosya ({1}) şuraya taşınacak: {2}
+E_LogDecrypt	{0} dosyanın ({1}) şifresi şurada çözülecek: {2}
+E_LogSend	{0} dosya ({1}) şuraya gönderilecek: {2}
+E_LogSent	Gönderilen: {0} ({1}). Zaten var olan: {2}.
+E_LogSync	{0} ⇄ {1} eşitleniyor. Değişiklik: {2}.
+E_LogRetry	Yeniden deneniyor ({0}/{1}): {2}
+E_LogFolder	Klasörün tarihleri veya öznitelikleri kopyalanamadı: {0}

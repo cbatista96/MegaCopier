@@ -13,6 +13,9 @@ public sealed partial class TargetTab : UserControl
     public TargetTab()
     {
         InitializeComponent();
+        // Los dos botones dicen «Abrir carpeta»: con el lector de pantalla no se distinguía el del origen del del destino.
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(OpenSourceButton, $"{L.Get("Panel_OpenFolder/Text")} ({L.Get("Target_Source/Text")})");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(OpenTargetButton, $"{L.Get("Panel_OpenFolder/Text")} ({L.Get("Target_Destination/Text")})");
         SizeChanged += (_, e) =>
         {
             // Origen y destino lado a lado si caben; si no, uno encima del otro.

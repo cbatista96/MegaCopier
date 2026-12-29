@@ -104,6 +104,16 @@ internal sealed unsafe class CorruptBeforeVerify(params long[] offsets) : IFault
     }
 }
 
+/// <summary>Disco que guarda mal: cada vez que se va a verificar (también tras reparar), estropea los primeros 4 KB.</summary>
+internal sealed class LyingDisk : IFaultInjector
+{
+    private readonly CorruptBeforeVerify _corrupt = new(0);
+
+    public bool FastPaths => true;
+
+    public void Hit(FaultPoint at, long chunk, SafeFileHandle destination) => _corrupt.Hit(at, chunk, destination);
+}
+
 internal static class TestFiles
 {
     public static void Create(string path, long length, int seed)

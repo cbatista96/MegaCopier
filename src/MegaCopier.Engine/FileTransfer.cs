@@ -36,7 +36,19 @@ internal sealed class FileTransferResult
     public bool SystemCopied { get; set; }
 
     /// <summary>Modo rescate: bytes del origen que no se pudieron leer (quedaron en ceros).</summary>
-    public long UnreadableBytes { get; set; }
+    public long UnreadableBytes
+    {
+        get
+        {
+            lock (Unreadable)
+            {
+                return Unreadable.Values.Sum(length => (long)length);
+            }
+        }
+    }
+
+    /// <summary>Trozos ilegibles por posición: el mismo se puede leer varias veces (reanudar, sumas) y cuenta una.</summary>
+    internal Dictionary<long, int> Unreadable { get; } = [];
 
     /// <summary>Copia diferencial: solo se escribieron los bloques distintos.</summary>
     public bool Delta { get; set; }
@@ -50,7 +62,7 @@ internal sealed class FileTransferResult
 ///
 ///  1. Escribe en "destino.mcpart", nunca en el nombre final.
 ///  2. Copia por bloques. Al cerrar cada bloque: vacía los datos al disco y SOLO DESPUÉS lo anota en "destino.mcjournal".
-///  3. Al reanudar manda el journal, no el tamaño del archivo; los últimos bloques se releen y se comprueba su hash.
+///  3. Al reanudar manda el journal, no el tamaño del archivo; los bloques confirmados se releen y se comprueba su hash.
 ///  4. Al terminar (y verificar, si se pidió) renombra a su nombre final y borra el journal.
 ///
 /// Rendimiento: E/S asíncrona superpuesta con varias lecturas y escrituras en vuelo a la vez
@@ -90,6 +102,12 @@ internal sealed partial class FileTransfer
         _throttle = new Throttle(() => options.MaxBytesPerSecond);
     }
 
+    /// <summary>
+    /// Se llama justo antes de que la copia, ya completa y comprobada, ocupe el nombre de un archivo que existe: ahí se
+    /// guarda la versión anterior. Hacerlo antes de copiar dejaba la carpeta sin el archivo si la copia fallaba.
+    /// </summary>
+    public Action<string>? Replacing { get; set; }
+
     /// <summary>Búferes que necesita una transferencia: uno por cada lectura y escritura en vuelo.</summary>
     public static int RequiredBuffers(CopyOptions options) => options.ReadQueueDepth + options.WriteQueueDepth;
 
@@ -114,13 +132,13 @@ internal sealed partial class FileTransfer
             return shared;
         }
 
-        if (delta && lengthHint >= DeltaThreshold && _faults is null
+        if (delta && lengthHint >= DeltaThreshold && (_faults is null || _faults.FastPaths)
             && CopyDelta(sourcePath, destinationPath, cancellationToken) is { } updated)
         {
             return updated;
         }
 
-        if (lengthHint is >= 0 and <= SmallFileLimit && _faults is null && _options.MaxBytesPerSecond <= 0
+        if (lengthHint is >= 0 and <= SmallFileLimit && (_faults is null || _faults.FastPaths) && _options.MaxBytesPerSecond <= 0
             && CopySmall(sourcePath, destinationPath, cancellationToken) is { } small)
         {
             return small;
@@ -148,6 +166,7 @@ internal sealed partial class FileTransfer
         _controller.WaitIfPaused(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         byte[] data = ArrayPool<byte>.Shared.Rent((int)Math.Max(1, length));
+        bool created = false;
         try
         {
             var span = data.AsSpan(0, (int)length);
@@ -182,20 +201,25 @@ internal sealed partial class FileTransfer
 
             using (var destination = SmallFile.Create(partialPath, _options.FlushSmallFiles))
             {
+                created = true;
                 RandomAccess.Write(destination, span, 0);
                 _progress.AddTransferred(length);
 
                 if (_options.Verify && result.SourceHash is { } expected)
                 {
                     _progress.SetPhase(CopyPhase.Verifying);
+                    _faults?.Hit(FaultPoint.BeforeVerify, -1, destination);
                     result.DestinationHash = HashFromDisk(partialPath, length);
                     if (result.DestinationHash != expected)
                     {
                         // Se reescribe una vez (como la reparación por bloques de los archivos grandes).
                         RandomAccess.Write(destination, span, 0);
+                        _faults?.Hit(FaultPoint.BeforeVerify, -1, destination);
                         result.DestinationHash = HashFromDisk(partialPath, length);
                         result.ChunksRepaired = result.DestinationHash == expected ? 1 : 0;
                     }
+
+                    ThrowIfNotVerified(result);
 
                     _progress.SetPhase(CopyPhase.Copying);
                 }
@@ -219,6 +243,11 @@ internal sealed partial class FileTransfer
                     _options.PreserveTimestamps ? info.CreationUtc : null,
                     _options.PreserveTimestamps ? info.LastWriteUtc : null,
                     _options.PreserveAttributes ? info.Attributes & PreservedAttributes : null);
+                if (Replacing is not null && File.Exists(destinationPath))
+                {
+                    Replacing(destinationPath);
+                }
+
                 SmallFile.Rename(destination, destinationPath);
             }
 
@@ -238,7 +267,11 @@ internal sealed partial class FileTransfer
         }
         catch
         {
-            IoHelpers.DeleteIfExists(partialPath);
+            if (created)
+            {
+                IoHelpers.DeleteIfExists(partialPath); // solo el nuestro: otro trabajo puede estar escribiendo el suyo
+            }
+
             throw;
         }
         finally
@@ -396,6 +429,7 @@ internal sealed partial class FileTransfer
 
                 // Tras reparar, cada bloque coincide con el origen: el hash del destino es el del origen.
                 result.DestinationHash = result.ChunksRepaired > 0 ? result.SourceHash : destinationHasher?.Finish();
+                ThrowIfNotVerified(result); // se conservan .mcpart y diario: el reintento vuelve a validar
             }
         }
         catch
@@ -462,6 +496,7 @@ internal sealed partial class FileTransfer
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !cancellationToken.IsCancellationRequested)
         {
             IoHelpers.DeleteIfExists(partialPath);
+            _progress.RestartFile(); // el camino normal vuelve a contar desde cero
             return null;
         }
         catch (OperationCanceledException)
@@ -494,11 +529,23 @@ internal sealed partial class FileTransfer
             if (_options.Verify && FileHasher.Create(_options.HashAlgorithm) is { } destinationHasher)
             {
                 _progress.SetPhase(CopyPhase.Verifying);
+                HitBeforeVerify(partialPath);
+
                 using var copy = OpenFile(partialPath, FileMode.Open, FileAccess.Read, FileShare.Read, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 await ReadSequentialAsync(copy, false, 0, length, (data, _) => destinationHasher.Append(data), cancellationToken).ConfigureAwait(false);
                 result.DestinationHash = destinationHasher.Finish();
                 _progress.SetPhase(CopyPhase.Copying);
             }
+        }
+
+        try
+        {
+            ThrowIfNotVerified(result);
+        }
+        catch (CopyVerificationException)
+        {
+            IoHelpers.DeleteIfExists(partialPath);
+            throw;
         }
 
         Finalize(sourcePath, partialPath, destinationPath, info, result);
@@ -541,17 +588,48 @@ internal sealed partial class FileTransfer
     private async Task<int> ValidateCommittedAsync(IoContext io, List<ChunkRecord> chunks, long chunkSize, CancellationToken cancellationToken)
     {
         long partialLength = RandomAccess.GetLength(io.Destination);
+        int fit = chunks.Count;
         for (int i = 0; i < chunks.Count; i++)
         {
             if ((i * chunkSize) + chunks[i].Length > partialLength)
             {
-                return i;
+                fit = i;
+                break;
             }
         }
 
-        int from = Math.Max(0, chunks.Count - _options.ResumeVerifyChunks);
-        var bad = await FindBadChunksAsync(io.Destination, io.DestinationUnbuffered, chunks, chunkSize, from, chunks.Count, cancellationToken).ConfigureAwait(false);
-        return bad.Count > 0 ? bad[0] : chunks.Count;
+        // Se comprueban todos los bloques que caben (no solo los últimos): un byte cambiado en uno antiguo no varía el
+        // tamaño ni la fecha y, sin verificación, acabaría publicado.
+        int from = Math.Max(0, fit - _options.ResumeVerifyChunks);
+        var bad = await FindBadChunksAsync(io.Destination, io.DestinationUnbuffered, chunks, chunkSize, from, fit, cancellationToken).ConfigureAwait(false);
+        int valid = bad.Count > 0 ? bad[0] : fit;
+
+        // El origen también puede haber cambiado sin variar tamaño, fecha ni índice: sus bloques deben seguir dando el hash del diario.
+        try
+        {
+            var changed = await FindBadChunksAsync(io.Source, io.SourceUnbuffered, chunks, chunkSize, 0, valid, cancellationToken, fromSource: true).ConfigureAwait(false);
+            return changed.Count > 0 ? changed[0] : valid;
+        }
+        catch (IOException ex) when (IsMediaError(ex))
+        {
+            // El disco de origen ya no puede leer algo que se copió bien antes del corte: esos bloques no se pueden
+            // comparar, pero son la mejor copia que hay. Los demás sí se comprueban.
+            for (int i = 0; i < valid; i++)
+            {
+                try
+                {
+                    if ((await FindBadChunksAsync(io.Source, io.SourceUnbuffered, chunks, chunkSize, i, i + 1, cancellationToken, fromSource: true).ConfigureAwait(false)).Count > 0)
+                    {
+                        return i;
+                    }
+                }
+                catch (IOException inner) when (IsMediaError(inner))
+                {
+                }
+            }
+
+            return valid;
+        }
     }
 
     /// <summary>
@@ -561,10 +639,23 @@ internal sealed partial class FileTransfer
     /// <summary>Resultado del archivo en curso (el modo rescate anota ahí lo que no se pudo leer).</summary>
     private FileTransferResult? _current;
 
-    private async Task<int> ReadSourceAsync(IoContext io, AlignedBuffer buffer, int want, long offset, CancellationToken cancellationToken)
+    private async Task<int> ReadSourceAsync(SafeFileHandle source, bool unbuffered, AlignedBuffer buffer, int want, long offset, CancellationToken cancellationToken)
     {
         _faults?.BeforeRead(offset, want);
-        return await IoHelpers.ReadFullAsync(io.Source, io.SourceUnbuffered, buffer, want, offset, cancellationToken).ConfigureAwait(false);
+        return await IoHelpers.ReadFullAsync(source, unbuffered, buffer, want, offset, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Relee el origen (al reanudar, para las sumas o para reparar) con el mismo modo rescate que la copia.</summary>
+    private async Task<int> ReadSourceOrRescueAsync(SafeFileHandle source, bool unbuffered, AlignedBuffer buffer, int want, long offset, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await ReadSourceAsync(source, unbuffered, buffer, want, offset, cancellationToken).ConfigureAwait(false);
+        }
+        catch (IOException ex) when (_options.RescueMode && IsMediaError(ex))
+        {
+            return Rescue(source, unbuffered, buffer.Span, offset, want, cancellationToken);
+        }
     }
 
     /// <summary>Errores de un disco dañado (no de un disco desconectado, que se espera a que vuelva).</summary>
@@ -578,7 +669,6 @@ internal sealed partial class FileTransfer
     private int Rescue(SafeFileHandle source, bool unbuffered, Span<byte> target, long offset, int length, CancellationToken cancellationToken)
     {
         const int Piece = 4096;
-        long unreadable = 0;
         var ranges = new List<(long Start, long End)>();
         for (int done = 0; done < length; done += Piece)
         {
@@ -603,8 +693,18 @@ internal sealed partial class FileTransfer
             if (!read)
             {
                 target.Slice(done, piece).Clear();
-                unreadable += piece;
                 long start = offset + done;
+                if (_current is { } known)
+                {
+                    lock (known.Unreadable)
+                    {
+                        if (!known.Unreadable.TryAdd(start, piece))
+                        {
+                            continue; // ya se contó y se anotó
+                        }
+                    }
+                }
+
                 if (ranges.Count > 0 && ranges[^1].End == start)
                 {
                     ranges[^1] = (ranges[^1].Start, start + piece);
@@ -616,12 +716,14 @@ internal sealed partial class FileTransfer
             }
         }
 
-        if (unreadable > 0 && _current is { } result)
+        if (ranges.Count > 0 && _current is { } result)
         {
-            result.UnreadableBytes += unreadable;
-            foreach (var (start, end) in ranges)
+            lock (result.Unreadable)
             {
-                result.Warnings.Add(Texts.F("E_RescueGap", start, end, end - start));
+                foreach (var (start, end) in ranges)
+                {
+                    result.Warnings.Add(Texts.F("E_RescueGap", start, end, end - start));
+                }
             }
         }
 
@@ -640,7 +742,7 @@ internal sealed partial class FileTransfer
                 {
                     int want = (int)Math.Min(_pool.BufferSize, length - next);
                     pending.Enqueue(new PendingRead(
-                        ReadSourceAsync(io, buffer, want, next, cancellationToken),
+                        ReadSourceAsync(io.Source, io.SourceUnbuffered, buffer, want, next, cancellationToken),
                         buffer,
                         next,
                         want));
@@ -747,7 +849,8 @@ internal sealed partial class FileTransfer
         int first,
         int end,
         CancellationToken cancellationToken,
-        FileHasher? fileHasher = null)
+        FileHasher? fileHasher = null,
+        bool fromSource = false)
     {
         var bad = new List<int>();
         if (first >= end)
@@ -784,7 +887,7 @@ internal sealed partial class FileTransfer
                     current++;
                 }
             }
-        }, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken, fromSource).ConfigureAwait(false);
 
         // Lo que no se llegó a leer (archivo más corto de lo esperado) también es inválido.
         for (int i = current; i < end; i++)
@@ -802,7 +905,7 @@ internal sealed partial class FileTransfer
         {
             hasher.Append(data);
             WriteSync(io, data, position);
-        }, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken, fromSource: true).ConfigureAwait(false);
 
         if (read != record.Length)
         {
@@ -850,7 +953,8 @@ internal sealed partial class FileTransfer
         long offset,
         long length,
         ReadOnlySpanAction<byte, long> consume,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool fromSource = false)
     {
         var pending = new Queue<PendingRead>();
         long end = offset + length;
@@ -866,7 +970,13 @@ internal sealed partial class FileTransfer
                 while (next < end && pending.Count < depth && _pool.TryRent(out var buffer))
                 {
                     int want = (int)Math.Min(_pool.BufferSize, end - next);
-                    pending.Enqueue(new PendingRead(IoHelpers.ReadFullAsync(handle, unbuffered, buffer, want, next, cancellationToken), buffer, next, want));
+                    pending.Enqueue(new PendingRead(
+                        fromSource
+                            ? ReadSourceOrRescueAsync(handle, unbuffered, buffer, want, next, cancellationToken)
+                            : IoHelpers.ReadFullAsync(handle, unbuffered, buffer, want, next, cancellationToken),
+                        buffer,
+                        next,
+                        want));
                     next += want;
                 }
 
@@ -944,6 +1054,8 @@ internal sealed partial class FileTransfer
             {
                 File.SetAttributes(destinationPath, existing & ~FileAttributes.ReadOnly);
             }
+
+            Replacing?.Invoke(destinationPath);
         }
 
         // El renombrado es atómico: el archivo final nunca existe a medio copiar.
@@ -1006,6 +1118,25 @@ internal sealed partial class FileTransfer
 
     private static IOException SourceChanged() =>
         new(Texts.Get("E_SourceSizeChanged"));
+
+    /// <summary>Solo pruebas: deja que el inyector estropee lo escrito justo antes de comprobarlo.</summary>
+    private void HitBeforeVerify(string partialPath)
+    {
+        if (_faults is not null)
+        {
+            using var hook = OpenFile(partialPath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
+            _faults.Hit(FaultPoint.BeforeVerify, -1, hook);
+        }
+    }
+
+    /// <summary>Una copia verificada que no coincide no llega al nombre final: el destino anterior se conserva.</summary>
+    private static void ThrowIfNotVerified(FileTransferResult result)
+    {
+        if (result.DestinationHash is not null && result.SourceHash != result.DestinationHash)
+        {
+            throw new CopyVerificationException(Texts.Get("E_HashMismatch"));
+        }
+    }
 
     private readonly record struct IoContext(
         SafeFileHandle Source,

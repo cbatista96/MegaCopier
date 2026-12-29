@@ -200,6 +200,8 @@ C_ConflictPrompt	[z]astąp, [p]omiń, z[a]chowaj oba (wielka litera = dla wszyst
 C_ConflictKeys	zpa
 C_DoneIn	Zakończono w {0}
 C_Summary	Skopiowane: {0} (wznowione: {1})   Pominięte: {2}   Błędy: {3}
+C_DryRunSummary	Zostałyby skopiowane: {0}   Zostałyby pominięte: {1}   Błędy: {2}
+C_DryRunBytes	Dane do skopiowania: {0}
 C_Transferred	Przesłano: {0}   Nieskopiowane ponownie dzięki wznowieniu: {1}
 C_AverageSpeed	Średnia prędkość: {0}/s
 C_Blocks	Bloki odrzucone przy wznowieniu: {0}   Bloki naprawione weryfikacją: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	Polecenie przed rozpoczęciem nie powiodło się ({1}), więc kop
 C_UsageExtras	Więcej opcji:\n  --max-depth <n>        Poziomy podfolderów (0 = tylko folder)\n  --archive              Tylko oznaczone jako zmienione, potem usuń oznaczenie\n  --dst                  Różnica dokładnie godziny liczy się jako równość (zmiana czasu)\n  --keep-compression     Zachowaj kompresję NTFS\n  --flatten              Wszystko do folderu docelowego, bez podfolderów\n  --keep-paths           Odtwórz foldery od wspólnego folderu źródeł\n  --rename <maska>       Zmieniaj nazwy podczas kopiowania: "*.bak", "kopia *.*"\n  --run-before "<polecenie>" Uruchamiane przed startem; jeśli się nie uda, nic nie jest kopiowane\n  Plik .mcignore w folderze mówi, czego z niego nigdy nie kopiować.
 C_RunUsage	Użycie: mcopy run <lista.mclist>  (wykonuje zapisaną kopię lub zadanie bez okna)
 C_BadList	Nie można odczytać listy: {0}
+E_MoveNotSame	Nie przeniesiono: w miejscu docelowym jest plik o tym samym rozmiarze i dacie, ale jego zawartość jest inna lub nie można jej było porównać. Oba zostają zachowane.
+E_SyncUnreadable	Nie można odczytać tego folderu, więc jego zawartość nie jest synchronizowana ani usuwana po drugiej stronie: {0}
+E_LogCopy	Kopiowanie plików: {0} ({1}) do {2}
+E_LogMove	Przenoszenie plików: {0} ({1}) do {2}
+E_LogDecrypt	Odszyfrowywanie plików: {0} ({1}) do {2}
+E_LogSend	Wysyłanie plików: {0} ({1}) do {2}
+E_LogSent	Wysłano: {0} ({1}). Już były: {2}.
+E_LogSync	Synchronizacja {0} ⇄ {1}. Zmiany: {2}.
+E_LogRetry	Ponowna próba ({0}/{1}): {2}
+E_LogFolder	Nie można skopiować dat lub atrybutów folderu: {0}

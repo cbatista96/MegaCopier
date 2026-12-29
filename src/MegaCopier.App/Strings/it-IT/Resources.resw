@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>Con errori</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>In sospeso</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Saltati</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Filtra l&apos;elenco</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Nascondi i terminati</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Elenco</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Sposta in fondo</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Ogni giorno</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Ogni settimana</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Salva come attività</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Frequenza dell&apos;attività</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Attività «{0}» salvata: verrà eseguita il {2} alle {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Attività «{0}» salvata: verrà eseguita ogni giorno alle {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Attività «{0}» salvata: verrà eseguita ogni settimana, nello stesso giorno del {2}, alle {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Per eseguirla senza sessione serve mcopy.exe accanto a MegaCopier (lo include il programma di installazione).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Personalizza</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Cartelle</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Direzione della sincronizzazione</value></data>
 </root>

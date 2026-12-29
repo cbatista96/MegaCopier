@@ -312,14 +312,14 @@
                 <TextBlock x:Uid="EmptyTitle" Style="{StaticResource McTitle}" HorizontalAlignment="Center" />
                 <TextBlock x:Uid="EmptyDescription" Style="{StaticResource McSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                    <Button Style="{StaticResource McAccentButton}" Click="CopyFiles_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8C8;" FontSize="14" /><TextBlock x:Uid="Tool_CopyText" /></StackPanel>
+                    <Button Style="{StaticResource McAccentButton}" x:Name="EmptyCopyButton" Click="CopyFiles_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8C8;" FontSize="14" /><TextBlock x:Name="EmptyCopyLabel" x:Uid="Tool_CopyText" /></StackPanel>
                     </Button>
-                    <Button Style="{StaticResource McButton}" Click="MoveFiles_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8DE;" FontSize="14" /><TextBlock x:Uid="Tool_MoveText" /></StackPanel>
+                    <Button Style="{StaticResource McButton}" x:Name="EmptyMoveButton" Click="MoveFiles_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8DE;" FontSize="14" /><TextBlock x:Name="EmptyMoveLabel" x:Uid="Tool_MoveText" /></StackPanel>
                     </Button>
-                    <Button Style="{StaticResource McButton}" Click="LoadList_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8E5;" FontSize="14" /><TextBlock x:Uid="Tool_LoadListText" /></StackPanel>
+                    <Button Style="{StaticResource McButton}" x:Name="EmptyLoadListButton" Click="LoadList_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8E5;" FontSize="14" /><TextBlock x:Name="EmptyLoadListLabel" x:Uid="Tool_LoadListText" /></StackPanel>
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
@@ -379,11 +379,11 @@
                 </Grid>
                 <StackPanel x:Name="ConflictIdentical" Orientation="Horizontal" Spacing="6" Opacity="0">
                     <c:McIcon VerticalAlignment="Center" Glyph="&#xE73E;" FontSize="12" Accent="True" />
-                    <TextBlock x:Uid="Conflict_Identical" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ConflictIdenticalLabel" x:Uid="Conflict_Identical" AutomationProperties.AccessibilityView="Raw" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </StackPanel>
                 <CheckBox x:Name="ConflictApplyAll" x:Uid="ConflictApplyAll" />
                 <HyperlinkButton x:Name="ConflictRenameExisting" Click="ConflictRename_Click" Padding="0">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8AC;" FontSize="12" /><TextBlock x:Uid="Conflict_RenameExisting" /></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:McIcon VerticalAlignment="Center" Glyph="&#xE8AC;" FontSize="12" /><TextBlock x:Name="ConflictRenameExistingLabel" x:Uid="Conflict_RenameExisting" /></StackPanel>
                 </HyperlinkButton>
             </StackPanel>
         </ContentDialog>
@@ -408,8 +408,8 @@
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <AutoSuggestBox x:Name="DestinationsPathBox" x:Uid="Destinations_PathBox" QueryIcon="Add" TextChanged="DestinationsPath_TextChanged" SuggestionChosen="DestinationsPath_SuggestionChosen" QuerySubmitted="DestinationsPath_QuerySubmitted" />
-                    <Button Grid.Column="1" Click="AddDestination_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE710;" FontSize="12" /><TextBlock x:Uid="Destinations_Add" /></StackPanel>
+                    <Button x:Name="AddDestinationButton" Grid.Column="1" Click="AddDestination_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE710;" FontSize="12" /><TextBlock x:Name="AddDestinationLabel" x:Uid="Destinations_Add" /></StackPanel>
                     </Button>
                 </Grid>
                 <TextBlock x:Name="DestinationsPathError" Style="{StaticResource McSecondary}" TextWrapping="Wrap" Visibility="Collapsed" />

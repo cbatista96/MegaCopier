@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>有错误</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>待处理</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>已跳过</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>筛选列表</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>隐藏已完成</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>列表</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>移到末尾</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>每天</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>每周</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>保存为任务</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>任务频率</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>任务“{0}”已保存：将于 {2} {1} 运行。</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>任务“{0}”已保存：将于每天 {1} 运行。</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>任务“{0}”已保存：将于每周与 {2} 相同的星期几 {1} 运行。</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>不登录运行需要 MegaCopier 旁边有 mcopy.exe（安装程序已包含）。</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>自定义</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>文件夹</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>同步方向</value></data>
 </root>

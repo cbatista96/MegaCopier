@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>Z błędami</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Oczekujące</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Pominięte</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Filtruj listę</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Ukryj zakończone</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Lista</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Przenieś na koniec</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Codziennie</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Co tydzień</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Zapisz jako zadanie</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Częstotliwość zadania</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Zadanie „{0}” zapisane: zostanie wykonane {2} o {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Zadanie „{0}” zapisane: będzie wykonywane codziennie o {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Zadanie „{0}” zapisane: będzie wykonywane co tydzień, w ten sam dzień tygodnia co {2}, o {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Do pracy bez sesji potrzebny jest mcopy.exe obok MegaCopier (instalator go zawiera).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Dostosuj</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Foldery</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kierunek synchronizacji</value></data>
 </root>

@@ -85,18 +85,18 @@
                     </ComboBox>
                     <ComboBox x:Name="HashBox" HorizontalAlignment="Stretch" SelectionChanged="Changed" />
                     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <ComboBox x:Name="BufferBox" MinWidth="110" SelectionChanged="Changed">
+                        <ComboBox x:Name="BufferBox" MinWidth="110" SelectionChanged="Changed" AutomationProperties.LabeledBy="{x:Bind BufferSizeLabel}">
                             <ComboBoxItem Content="1 MB" Tag="1" />
                             <ComboBoxItem Content="2 MB" Tag="2" />
                             <ComboBoxItem Content="4 MB" Tag="4" />
                             <ComboBoxItem Content="8 MB" Tag="8" />
                             <ComboBoxItem Content="16 MB" Tag="16" />
                         </ComboBox>
-                        <TextBlock Grid.Column="1" x:Uid="Options_BufferSize" Style="{StaticResource McSecondary}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock x:Name="BufferSizeLabel" Grid.Column="1" x:Uid="Options_BufferSize" Style="{StaticResource McSecondary}" VerticalAlignment="Center" TextWrapping="Wrap" />
                     </Grid>
                     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <NumberBox x:Name="ThreadsBox" Minimum="1" Maximum="16" SpinButtonPlacementMode="Inline" MinWidth="110" ValueChanged="ThreadsBox_ValueChanged" />
-                        <TextBlock Grid.Column="1" x:Uid="Options_Threads" Style="{StaticResource McSecondary}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <NumberBox x:Name="ThreadsBox" Minimum="1" Maximum="16" SpinButtonPlacementMode="Inline" MinWidth="110" ValueChanged="ThreadsBox_ValueChanged" AutomationProperties.LabeledBy="{x:Bind ThreadsLabel}" />
+                        <TextBlock x:Name="ThreadsLabel" Grid.Column="1" x:Uid="Options_Threads" Style="{StaticResource McSecondary}" VerticalAlignment="Center" TextWrapping="Wrap" />
                     </Grid>
                     <CheckBox x:Name="VerifyBox" x:Uid="Options_Verify" Click="Changed" />
                     <CheckBox x:Name="VerifySkippedBox" x:Uid="Options_VerifySkipped" Click="Changed" />
@@ -108,8 +108,8 @@
                     <StackPanel Orientation="Horizontal" Spacing="2"><TextBlock x:Uid="Options_OnFinish" Style="{StaticResource McStrong}" VerticalAlignment="Center" /><c:InfoTip Topic="OnFinish" Margin="0,-6,0,-6" /></StackPanel>
                     <CheckBox x:Name="ChecksumBox" x:Uid="Options_SaveChecksum" Click="Changed" />
                     <CheckBox x:Name="ReportBox" x:Uid="Options_ExportReport" Click="Changed" />
-                    <StackPanel Orientation="Horizontal" Spacing="2"><TextBlock x:Uid="Options_Scripts" Style="{StaticResource McSecondary}" VerticalAlignment="Center" /><c:InfoTip Topic="Scripts" Margin="0,-6,0,-6" /></StackPanel>
-                    <TextBox x:Name="ScriptsBox" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="96" FontFamily="Consolas" LostFocus="Changed" />
+                    <StackPanel Orientation="Horizontal" Spacing="2"><TextBlock x:Name="ScriptsLabel" x:Uid="Options_Scripts" Style="{StaticResource McSecondary}" VerticalAlignment="Center" /><c:InfoTip Topic="Scripts" Margin="0,-6,0,-6" /></StackPanel>
+                    <TextBox x:Name="ScriptsBox" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="96" FontFamily="Consolas" LostFocus="Changed" AutomationProperties.LabeledBy="{x:Bind ScriptsLabel}" />
                     <TextBlock x:Uid="Options_ScriptsHelp" Style="{StaticResource McSecondary}" TextWrapping="Wrap" />
                 </StackPanel></Border>
             </Grid>
@@ -121,10 +121,10 @@
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <c:McIcon VerticalAlignment="Center" Glyph="&#xE823;" FontSize="14" Accent="True" />
-                        <TextBlock x:Uid="Schedule_Title" Style="{StaticResource McStrong}" />
+                        <TextBlock x:Name="ScheduleTitleLabel" x:Uid="Schedule_Title" Style="{StaticResource McStrong}" />
                     </StackPanel>
                     <Grid x:Name="ScheduleRow" ColumnSpacing="8" RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <CalendarDatePicker x:Name="ScheduleDate" MinWidth="160" />
+                        <CalendarDatePicker x:Name="ScheduleDate" MinWidth="160" AutomationProperties.LabeledBy="{x:Bind ScheduleTitleLabel}" />
                         <TimePicker x:Name="ScheduleTime" ClockIdentifier="24HourClock" />
                         <Button x:Name="ScheduleSetButton" Style="{StaticResource McAccentButton}" Click="Schedule_Click"><TextBlock x:Uid="Schedule_Set" /></Button>
                         <Button x:Name="StartNowButton" Style="{StaticResource McButton}" Click="StartNow_Click"><TextBlock x:Uid="Schedule_Now" /></Button>
@@ -133,7 +133,7 @@
                     <TextBlock x:Uid="Task_Header" Style="{StaticResource McSecondary}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <Grid x:Name="TaskRow" ColumnSpacing="8" RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBox x:Name="TaskNameBox" x:Uid="Task_Name" MinWidth="200" />
-                        <ComboBox x:Name="TaskFrequencyBox" MinWidth="150" SelectedIndex="1">
+                        <ComboBox x:Name="TaskFrequencyBox" x:Uid="Task_Frequency" MinWidth="150" SelectedIndex="1">
                             <ComboBoxItem x:Uid="Task_Once" />
                             <ComboBoxItem x:Uid="Task_Daily" />
                             <ComboBoxItem x:Uid="Task_Weekly" />
@@ -145,8 +145,8 @@
                     <CheckBox x:Name="TaskNoSessionBox" x:Uid="Task_NoSession" />
                     <!-- Más parejas de carpetas en la misma tarea (Documentos → D:\Copias\Documentos, Fotos → ...) -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Style="{StaticResource McButton}" Click="AddPair_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE710;" FontSize="12" /><TextBlock x:Uid="Task_AddPair" /></StackPanel>
+                        <Button Style="{StaticResource McButton}" Click="AddPair_Click" AutomationProperties.LabeledBy="{x:Bind AddPairLabel}">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE710;" FontSize="12" /><TextBlock x:Name="AddPairLabel" x:Uid="Task_AddPair" /></StackPanel>
                         </Button>
                         <Button x:Name="ClearPairsButton" Style="{StaticResource McButton}" Click="ClearPairs_Click" Visibility="Collapsed"><TextBlock x:Uid="Task_ClearPairs" /></Button>
                     </StackPanel>

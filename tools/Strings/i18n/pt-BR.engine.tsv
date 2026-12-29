@@ -200,6 +200,8 @@ C_ConflictPrompt	[s]ubstituir, [i]gnorar, [m]anter os dois (maiúscula = para to
 C_ConflictKeys	sim
 C_DoneIn	Concluído em {0}
 C_Summary	Copiados: {0} (retomados: {1})   Ignorados: {2}   Erros: {3}
+C_DryRunSummary	Seriam copiados: {0}   Seriam ignorados: {1}   Erros: {2}
+C_DryRunBytes	Dados que seriam copiados: {0}
 C_Transferred	Transferido: {0}   Não copiado de novo graças à retomada: {1}
 C_AverageSpeed	Velocidade média: {0}/s
 C_Blocks	Blocos descartados ao retomar: {0}   Blocos reparados na verificação: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	O comando de antes de começar falhou ({1}), então a cópia não
 C_UsageExtras	Mais opções:\n  --max-depth <n>        Níveis de subpastas (0 = só a pasta)\n  --archive              Só o que está marcado como modificado, e remove a marca\n  --dst                  Uma hora exata de diferença conta como igual (horário de verão)\n  --keep-compression     Mantém a compactação NTFS\n  --flatten              Tudo na pasta de destino, sem subpastas\n  --keep-paths           Recria as pastas a partir da pasta comum das origens\n  --rename <máscara>     Renomeia ao copiar: "*.bak", "cópia de *.*"\n  --run-before "<comando>"   Executa antes de começar; se falhar, nada é copiado\n  Um arquivo .mcignore numa pasta diz o que nunca é copiado dela.
 C_RunUsage	Uso: mcopy run <lista.mclist>  (executa uma cópia ou tarefa salva, sem janela)
 C_BadList	Não foi possível ler a lista: {0}
+E_MoveNotSame	Não movido: no destino há um arquivo com o mesmo tamanho e data, mas o conteúdo é diferente ou não pôde ser comparado. Os dois são mantidos.
+E_SyncUnreadable	Não foi possível ler esta pasta; por isso, o conteúdo dela não é sincronizado nem excluído do outro lado: {0}
+E_LogCopy	Copiar {0} arquivos ({1}) para {2}
+E_LogMove	Mover {0} arquivos ({1}) para {2}
+E_LogDecrypt	Descriptografar {0} arquivos ({1}) em {2}
+E_LogSend	Enviar {0} arquivos ({1}) para {2}
+E_LogSent	Enviados: {0} ({1}). Já existiam: {2}.
+E_LogSync	Sincronizar {0} ⇄ {1}. Alterações: {2}.
+E_LogRetry	Tentando novamente ({0}/{1}): {2}
+E_LogFolder	Não foi possível copiar as datas ou os atributos da pasta: {0}

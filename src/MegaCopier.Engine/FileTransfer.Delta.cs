@@ -41,8 +41,6 @@ internal sealed partial class FileTransfer
         IoHelpers.DeleteIfExists(destinationPath + JournalSuffix);
         IoHelpers.DeleteIfExists(partialPath);
 
-        // El archivo antiguo pasa a ser el .mcpart (renombrado atómico): el nombre final solo vuelve completo.
-        File.Move(destinationPath, partialPath);
         var result = new FileTransferResult { Delta = true };
         _current = result;
         byte[] fresh = ArrayPool<byte>.Shared.Rent(DeltaBlock);
@@ -50,13 +48,19 @@ internal sealed partial class FileTransfer
         try
         {
             var hasher = FileHasher.Create(_options.HashAlgorithm);
-            using (var destination = OpenFile(partialPath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read, FileOptions.RandomAccess))
-            using (var undo = new FileStream(undoPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough))
+            using (var undo = new FileStream(undoPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read, 1, FileOptions.WriteThrough))
             {
-                long oldLength = RandomAccess.GetLength(destination);
+                // Primero el registro de deshacer (con el tamaño anterior) y después el cambio de nombre: si se va la luz
+                // entre los dos, siempre hay con qué devolver el archivo a su sitio.
+                long oldLength = new FileInfo(destinationPath).Length;
                 Span<byte> header = stackalloc byte[8];
                 BinaryPrimitives.WriteInt64LittleEndian(header, oldLength);
-                undo.Write(header); // para devolverle su tamaño al deshacer
+                undo.Write(header);
+
+                // El archivo antiguo pasa a ser el .mcpart (renombrado atómico): el nombre final solo vuelve completo.
+                File.Move(destinationPath, partialPath);
+                using var destination = OpenFile(partialPath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read, FileOptions.RandomAccess);
+                _faults?.Hit(FaultPoint.DeltaStarted, -1, destination);
 
                 Span<byte> record = stackalloc byte[12];
                 for (long offset = 0; offset < length; offset += DeltaBlock)
@@ -113,21 +117,19 @@ internal sealed partial class FileTransfer
             if (_options.Verify && result.SourceHash is not null)
             {
                 _progress.SetPhase(CopyPhase.Verifying);
+                HitBeforeVerify(partialPath);
                 var check = FileHasher.Create(_options.HashAlgorithm)!;
-                using (var copy = OpenFile(partialPath, FileMode.Open, FileAccess.Read, FileShare.Read, FileOptions.SequentialScan))
+                using (var copy = OpenRead(partialPath, out bool unbuffered))
                 {
-                    for (long offset = 0; offset < length; offset += DeltaBlock)
-                    {
-                        int count = (int)Math.Min(DeltaBlock, length - offset);
-                        ReadExactly(copy, fresh.AsSpan(0, count), offset);
-                        check.Append(fresh.AsSpan(0, count));
-                    }
+                    // Sin la caché de Windows, como las demás copias: se comprueba lo que hay en el disco.
+                    ReadSequentialAsync(copy, unbuffered, 0, length, (data, _) => check.Append(data), cancellationToken).GetAwaiter().GetResult();
                 }
 
                 result.DestinationHash = check.Finish();
                 _progress.SetPhase(CopyPhase.Copying);
             }
 
+            ThrowIfNotVerified(result); // el catch devuelve la versión anterior
             Finalize(sourcePath, partialPath, destinationPath, info, result);
             IoHelpers.DeleteIfExists(undoPath);
             return result;
@@ -159,14 +161,24 @@ internal sealed partial class FileTransfer
 
         if (File.Exists(partialPath))
         {
-            byte[] data = File.ReadAllBytes(undoPath);
-            var records = new List<(long Offset, int Start, int Length)>();
-            long oldLength = data.Length >= 8 ? BinaryPrimitives.ReadInt64LittleEndian(data) : -1;
-            for (int position = 8; position + 12 <= data.Length;)
+            // El registro puede ocupar muchos GB (tanto como lo cambiado): se recorre sin cargarlo en memoria.
+            using var undo = File.OpenHandle(undoPath);
+            long undoLength = RandomAccess.GetLength(undo);
+            var records = new List<(long Offset, long Start, int Length)>();
+            byte[] data = new byte[DeltaBlock];
+            long oldLength = -1;
+            if (undoLength >= 8)
             {
-                long offset = BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan(position));
-                int count = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(position + 8));
-                if (count < 0 || position + 12 + count > data.Length)
+                ReadExactly(undo, data.AsSpan(0, 8), 0);
+                oldLength = BinaryPrimitives.ReadInt64LittleEndian(data);
+            }
+
+            for (long position = 8; position + 12 <= undoLength;)
+            {
+                ReadExactly(undo, data.AsSpan(0, 12), position);
+                long offset = BinaryPrimitives.ReadInt64LittleEndian(data);
+                int count = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(8));
+                if (count is < 0 or > DeltaBlock || position + 12 + count > undoLength)
                 {
                     break; // registro cortado por el apagón: ese bloque aún no se había sobrescrito
                 }
@@ -179,7 +191,9 @@ internal sealed partial class FileTransfer
             {
                 for (int i = records.Count - 1; i >= 0; i--)
                 {
-                    RandomAccess.Write(file, data.AsSpan(records[i].Start, records[i].Length), records[i].Offset);
+                    var block = data.AsSpan(0, records[i].Length);
+                    ReadExactly(undo, block, records[i].Start);
+                    RandomAccess.Write(file, block, records[i].Offset);
                 }
 
                 if (oldLength >= 0)

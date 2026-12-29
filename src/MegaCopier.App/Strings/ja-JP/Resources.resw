@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>エラー</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>保留中</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>スキップ</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>一覧を絞り込む</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>完了したものを隠す</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>一覧</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>最後へ移動</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>毎日</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>毎週</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>タスクとして保存</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>タスクの頻度</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>タスク「{0}」を保存しました: {2} {1} に実行します。</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>タスク「{0}」を保存しました: 毎日 {1} に実行します。</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>タスク「{0}」を保存しました: 毎週 {2} と同じ曜日の {1} に実行します。</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>セッションなしで実行するには MegaCopier と同じ場所に mcopy.exe が必要です (インストーラーに含まれています)。</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>カスタマイズ</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>フォルダー</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>同期の方向</value></data>
 </root>

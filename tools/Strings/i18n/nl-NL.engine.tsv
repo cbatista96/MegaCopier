@@ -200,6 +200,8 @@ C_ConflictPrompt	[v]ervangen, [o]verslaan, [b]eide houden (hoofdletter = voor al
 C_ConflictKeys	vob
 C_DoneIn	Klaar in {0}
 C_Summary	Gekopieerd: {0} (hervat: {1})   Overgeslagen: {2}   Fouten: {3}
+C_DryRunSummary	Zou kopiëren: {0}   Zou overslaan: {1}   Fouten: {2}
+C_DryRunBytes	Te kopiëren gegevens: {0}
 C_Transferred	Overgedragen: {0}   Niet opnieuw gekopieerd dankzij hervatten: {1}
 C_AverageSpeed	Gemiddelde snelheid: {0}/s
 C_Blocks	Blokken verworpen bij hervatten: {0}   Blokken hersteld door controle: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	De opdracht vóór het starten is mislukt ({1}), dus de kopie sta
 C_UsageExtras	Meer opties:\n  --max-depth <n>        Submapniveaus (0 = alleen de map)\n  --archive              Alleen wat als gewijzigd is gemarkeerd, daarna markering wissen\n  --dst                  Precies een uur verschil telt als gelijk (zomertijd)\n  --keep-compression     NTFS-compressie behouden\n  --flatten              Alles in de doelmap, zonder submappen\n  --keep-paths           Mappen nabouwen vanaf de gemeenschappelijke map van de bronnen\n  --rename <masker>      Hernoemen tijdens kopiëren: "*.bak", "kopie van *.*"\n  --run-before "<opdracht>"  Wordt vóór het starten uitgevoerd; bij een fout wordt niets gekopieerd\n  Een .mcignore-bestand in een map zegt wat er nooit uit gekopieerd wordt.
 C_RunUsage	Gebruik: mcopy run <lijst.mclist>  (voert een opgeslagen kopie of taak uit zonder venster)
 C_BadList	De lijst kan niet worden gelezen: {0}
+E_MoveNotSame	Niet verplaatst: op de bestemming staat een bestand met dezelfde grootte en datum, maar de inhoud is anders of kon niet worden vergeleken. Beide blijven behouden.
+E_SyncUnreadable	Deze map kon niet worden gelezen; de inhoud wordt daarom niet gesynchroniseerd en ook niet aan de andere kant verwijderd: {0}
+E_LogCopy	{0} bestanden ({1}) kopiëren naar {2}
+E_LogMove	{0} bestanden ({1}) verplaatsen naar {2}
+E_LogDecrypt	{0} bestanden ({1}) ontsleutelen naar {2}
+E_LogSend	{0} bestanden ({1}) verzenden naar {2}
+E_LogSent	Verzonden: {0} ({1}). Al aanwezig: {2}.
+E_LogSync	{0} ⇄ {1} synchroniseren. Wijzigingen: {2}.
+E_LogRetry	Opnieuw proberen ({0}/{1}): {2}
+E_LogFolder	De datums of kenmerken van de map konden niet worden gekopieerd: {0}

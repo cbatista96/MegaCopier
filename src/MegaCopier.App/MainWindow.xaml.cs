@@ -98,6 +98,16 @@ public sealed partial class MainWindow : Window
         IsCopyWindow = copyWindow;
         _dispatcher = DispatcherQueue.GetForCurrentThread();
         InitializeComponent();
+        // Botones con icono y texto dentro de un panel: sin esto, el lector de pantalla solo anunciaba «botón».
+        foreach (var (button, label) in new (Microsoft.UI.Xaml.Controls.Primitives.ButtonBase, TextBlock)[]
+        {
+            (EmptyCopyButton, EmptyCopyLabel), (EmptyMoveButton, EmptyMoveLabel), (EmptyLoadListButton, EmptyLoadListLabel),
+            (ConflictRenameExisting, ConflictRenameExistingLabel), (AddDestinationButton, AddDestinationLabel),
+        })
+        {
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label.Text);
+        }
+
         _jobIndicator = new Controls.SlidingIndicator(JobList, JobIndicatorLayer, height: 32);
         _ = new Controls.TabSlidingIndicator(Tabs, TabIndicatorLayer);
         _resizeTimer = _dispatcher.CreateTimer();
@@ -826,6 +836,8 @@ public sealed partial class MainWindow : Window
         {
             Select(Jobs.Count == 0 ? null : Jobs[Math.Min(index, Jobs.Count - 1)]);
         }
+
+        item.Dispose();
     }
 
     /// <summary>Abre la ventana en esa copia (desde su icono de progreso de la bandeja).</summary>
@@ -1494,7 +1506,7 @@ public sealed partial class MainWindow : Window
             long done = running.Sum(j => j.Job.Progress?.CompletedBytes ?? 0);
             long total = running.Sum(j => j.Job.Progress?.TotalBytes ?? 0);
             double speed = running.Where(j => j.IsRunning).Sum(j => j.Job.Progress?.BytesPerSecond ?? 0);
-            string percent = total > 0 ? $"{100.0 * done / total:0} %" : "…";
+            string percent = total > 0 ? $"{Format.PercentValue((double)done / total, decimals: 0)} %" : "…";
             string status = speed > 0 ? $"{percent} · {Format.Speed(speed)}" : percent;
             TitleStatus.Text = running.Count > 1 ? $"{status} · {L.F("Tray_ManyJobs", running.Count)}" : status;
             Title = $"{status} — MegaCopier"; // también la velocidad en la barra de tareas y Alt+Tab
@@ -3113,8 +3125,12 @@ public sealed partial class MainWindow : Window
         ConflictDestinationSize.Text = Format.Bytes(conflict.DestinationLength);
         ConflictDestinationDate.Text = Format.Date(conflict.DestinationLastWriteUtc) + (destinationNewer ? L.Get("Conflict_Newer") : "");
         // Invisible pero en su sitio, para que el diálogo no cambie de alto de un archivo a otro.
-        ConflictIdentical.Opacity = conflict.SourceLength == conflict.DestinationLength
-            && (conflict.SourceLastWriteUtc - conflict.DestinationLastWriteUtc).Duration() <= TimeSpan.FromSeconds(2) ? 1 : 0;
+        bool identical = conflict.SourceLength == conflict.DestinationLength
+            && (conflict.SourceLastWriteUtc - conflict.DestinationLastWriteUtc).Duration() <= TimeSpan.FromSeconds(2);
+        ConflictIdentical.Opacity = identical ? 1 : 0;
+        // Con opacidad 0 el lector de pantalla lo seguía leyendo: anunciaba «Son iguales» con archivos distintos.
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(ConflictIdenticalLabel,
+            identical ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         ConflictApplyAll.IsChecked = false;
         _ = ShowThumbnailAsync(ConflictSourceThumb, conflict.Source);
         _ = ShowThumbnailAsync(ConflictDestinationThumb, conflict.Destination);

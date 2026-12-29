@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>З помилками</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Очікують</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Пропущені</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Фільтр списку</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Приховувати завершені</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Список</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>У кінець</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Щодня</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Щотижня</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Зберегти як завдання</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Періодичність завдання</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Завдання «{0}» збережено: воно виконається {2} о {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Завдання «{0}» збережено: воно виконуватиметься щодня о {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Завдання «{0}» збережено: воно виконуватиметься щотижня в той самий день тижня, що й {2}, о {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Для запуску без сеансу потрібен mcopy.exe поруч із MegaCopier (входить до інсталятора).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Налаштувати</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Папки</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Напрямок синхронізації</value></data>
 </root>

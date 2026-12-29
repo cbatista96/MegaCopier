@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>Com erros</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Pendentes</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Ignorados</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Filtrar a lista</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Ocultar os concluídos</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Lista</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Mover para o fim</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Todo dia</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Toda semana</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Salvar como tarefa</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Frequência da tarefa</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Tarefa &quot;{0}&quot; salva: será executada em {2} às {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Tarefa &quot;{0}&quot; salva: será executada todo dia às {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Tarefa &quot;{0}&quot; salva: será executada toda semana, no mesmo dia da semana que {2}, às {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Para executar sem sessão é preciso mcopy.exe junto ao MegaCopier (o instalador o inclui).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Personalizar</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Pastas</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sentido da sincronização</value></data>
 </root>

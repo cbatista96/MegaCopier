@@ -483,7 +483,14 @@ public sealed partial class CopyEngine
             if (File.Exists(target))
             {
                 ClearReadOnly(target);
-                File.Delete(target);
+                if (_options.VersionsFolder.Length > 0)
+                {
+                    KeepVersion(target);
+                }
+                else
+                {
+                    File.Delete(target);
+                }
             }
 
             Links.CreateHardLink(target, first);

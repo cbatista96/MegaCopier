@@ -58,6 +58,14 @@ internal sealed class OneDriveStore : IRemoteStore
         return json.RootElement.GetProperty("id").GetString()!;
     }
 
+    public RemoteReplace Replacing => RemoteReplace.Overwrites;
+
+    public bool IsEmpty(string folderId)
+    {
+        using var json = _http.SendJson(() => new HttpRequestMessage(HttpMethod.Get, $"{_base}{_drive}/items/{folderId}/children?$select=id&$top=1"));
+        return json.RootElement.GetProperty("value").GetArrayLength() == 0 && !json.RootElement.TryGetProperty("@odata.nextLink", out _);
+    }
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         var items = new List<RemoteItem>();

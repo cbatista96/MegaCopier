@@ -67,7 +67,7 @@ internal sealed partial class FileTransfer
 
                 await _owner._controller.WaitIfPausedAsync(cancellationToken).ConfigureAwait(false);
                 int want = (int)Math.Min(buffer.Capacity, _length - position);
-                int read = await IoHelpers.ReadFullAsync(_io.Source, _io.SourceUnbuffered, buffer, want, position, cancellationToken).ConfigureAwait(false);
+                int read = await _owner.ReadSourceOrRescueAsync(_io.Source, _io.SourceUnbuffered, buffer, want, position, cancellationToken).ConfigureAwait(false);
                 lock (_lock)
                 {
                     // Si la copia lo metió mientras se leía, este trozo sobra.
@@ -91,7 +91,7 @@ internal sealed partial class FileTransfer
             await _reading.ConfigureAwait(false);
             if (_hashed < _length)
             {
-                await _owner.ReadSequentialAsync(_io.Source, _io.SourceUnbuffered, _hashed, _length - _hashed, (data, _) => _hasher.Append(data), cancellationToken).ConfigureAwait(false);
+                await _owner.ReadSequentialAsync(_io.Source, _io.SourceUnbuffered, _hashed, _length - _hashed, (data, _) => _hasher.Append(data), cancellationToken, fromSource: true).ConfigureAwait(false);
             }
 
             return _hasher.Finish();

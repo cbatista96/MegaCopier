@@ -317,7 +317,7 @@ public sealed partial class CopyEngine
             EnsureFreeSpace(plan, request.Destination, renamed, cancellationToken);
         }
 
-        Log(LogLevel.Info, $"{(_options.Move ? "Mover" : "Copiar")} {plan.Files.Count} archivos ({FormatBytes(plan.TotalBytes)}) a {request.Destination}");
+        Log(LogLevel.Info, Texts.F(_options.Move ? "E_LogMove" : "E_LogCopy", plan.Files.Count, FormatBytes(plan.TotalBytes), request.Destination));
 
         Files.FolderCount = plan.Directories.Count;
         var renamedItems = new List<TransferItem>();
@@ -545,10 +545,23 @@ public sealed partial class CopyEngine
                 VerifySkippedFile(item, file);
             }
 
-            // Al mover, un destino idéntico significa que el archivo ya llegó (por ejemplo, antes de un corte): falta borrar el origen.
+            // Al mover, un destino idéntico significa que el archivo ya llegó (por ejemplo, antes de un corte): falta borrar
+            // el origen. Pero mismo tamaño y fecha no prueba que el contenido sea el mismo (un corte puede dejar el destino
+            // con la fecha buena y los datos sin escribir): antes de quitar el original se comparan los dos.
             if (_options.Move && resolution.Identical && item.State == FileState.Skipped)
             {
-                TryDeleteSource(item, result);
+                progress.SetPhase(CopyPhase.Verifying);
+                bool same = SameContent(item.Source, resolution.Same ?? file.Destination, cancellationToken);
+                progress.SetPhase(CopyPhase.Copying);
+                if (same)
+                {
+                    TryDeleteSource(item, result);
+                }
+                else
+                {
+                    result.FilesSkipped--;
+                    Fail(item, result, Texts.Get("E_MoveNotSame"), FileErrorKind.HashMismatch);
+                }
             }
 
             return;
@@ -571,11 +584,8 @@ public sealed partial class CopyEngine
             return;
         }
 
-        // Lo que se va a reemplazar se guarda antes en la carpeta de versiones.
-        if (_options.VersionsFolder.Length > 0 && resolution.Existed)
-        {
-            KeepVersion(target);
-        }
+        // Lo que se va a reemplazar se guarda en la carpeta de versiones cuando la copia nueva ya está completa.
+        transfer.Replacing = _options.VersionsFolder.Length > 0 ? KeepVersion : null;
 
         // Enlaces duros: si este archivo es el mismo que otro ya copiado, se enlaza en lugar de copiarlo otra vez.
         if (_options.PreserveHardLinks && TryHardLink(item, target, result))
@@ -687,6 +697,48 @@ public sealed partial class CopyEngine
                     _currentFile = null;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Compara dos archivos byte a byte (con copias cifradas, descifrando la del destino). Lo que no se puede leer no es
+    /// igual: ante la duda no se borra nada.
+    /// </summary>
+    private bool SameContent(string source, string destination, CancellationToken cancellationToken)
+    {
+        void Check()
+        {
+            Controller.WaitIfPaused(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        if (!_options.Encrypt)
+        {
+            return Sync.FolderSync.SameContent(source, destination, Check);
+        }
+
+        try
+        {
+            using var original = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
+            using var encrypted = new FileStream(destination, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
+            byte[] expected = new byte[1 << 20];
+            bool same = true;
+            long length = EncryptedFile.Decrypt(encrypted, Stream.Null, _options.EncryptionPassword, (block, count) =>
+            {
+                Check();
+                if (expected.Length < count)
+                {
+                    expected = new byte[count];
+                }
+
+                same &= original.ReadAtLeast(expected.AsSpan(0, count), count, throwOnEndOfStream: false) == count
+                    && expected.AsSpan(0, count).SequenceEqual(block.AsSpan(0, count));
+            }, cancellationToken);
+            return same && length == original.Length;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+        {
+            return false;
         }
     }
 
@@ -832,6 +884,11 @@ public sealed partial class CopyEngine
         try
         {
             ClearReadOnly(target);
+            if (_options.VersionsFolder.Length > 0 && File.Exists(target))
+            {
+                KeepVersion(target);
+            }
+
             File.Move(item.Source, target, overwrite: true);
             result.FilesCopied++;
             Files.Update(item, FileState.Copied);
@@ -933,7 +990,7 @@ public sealed partial class CopyEngine
         {
             try
             {
-                var outcome = transfer.Copy(item.Source, target, cancellationToken, item.Length, delta: _options.DeltaCopy && !_options.Move && item.Action == PlannedAction.Replace);
+                var outcome = transfer.Copy(item.Source, target, cancellationToken, item.Length, delta: _options.DeltaCopy && !_options.Move && _options.VersionsFolder.Length == 0 && item.Action == PlannedAction.Replace);
                 result.FilesCopied++;
                 result.BytesTransferred += outcome.BytesTransferred;
                 result.BytesResumed += outcome.BytesResumed;
@@ -1019,7 +1076,7 @@ public sealed partial class CopyEngine
                 }
 
                 // Un reintento continúa desde el journal (útil si se desconectó un USB o la red un momento).
-                Log(LogLevel.Warning, $"Reintentando ({attempt + 1}/{_options.RetryCount}): {ex.Message}", item.Source);
+                Log(LogLevel.Warning, Texts.F("E_LogRetry", attempt + 1, _options.RetryCount, ex.Message), item.Source);
                 progress.RestartFile();
                 cancellationToken.WaitHandle.WaitOne(_options.RetryDelay);
                 cancellationToken.ThrowIfCancellationRequested();
@@ -1029,6 +1086,9 @@ public sealed partial class CopyEngine
 
     private readonly record struct Resolution(string? Target, PlannedAction Skip = PlannedAction.None, bool Existed = false)
     {
+        /// <summary>El archivo del destino que ya es igual, si no es el del nombre original («nombre (2).ext»).</summary>
+        public string? Same { get; init; }
+
         public bool Identical => Skip == PlannedAction.SkipIdentical;
     }
 
@@ -1153,7 +1213,7 @@ public sealed partial class CopyEngine
     private Resolution UniqueTarget(PlannedFile file)
     {
         string? reuse = null;
-        bool identical = false;
+        string? identical = null;
         FreeName(file.Destination, candidate =>
         {
             if (File.Exists(candidate + FileTransfer.PartialSuffix))
@@ -1171,13 +1231,13 @@ public sealed partial class CopyEngine
 
             if (IsIdentical(info, file))
             {
-                identical = true;
+                identical = candidate;
                 return true;
             }
 
             return false;
         });
-        return identical ? new Resolution(null, PlannedAction.SkipIdentical) : new Resolution(reuse);
+        return identical is not null ? new Resolution(null, PlannedAction.SkipIdentical) { Same = identical } : new Resolution(reuse);
     }
 
     /// <summary>
@@ -1353,7 +1413,7 @@ public sealed partial class CopyEngine
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log(LogLevel.Warning, $"Carpeta: {ex.Message}", directory.Source);
+            Log(LogLevel.Warning, Texts.F("E_LogFolder", ex.Message), directory.Source);
         }
     }
 

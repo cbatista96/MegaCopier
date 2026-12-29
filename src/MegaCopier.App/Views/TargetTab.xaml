@@ -26,7 +26,7 @@
                     <c:FlowBar x:Name="SourceUsage" Plain="True" Fill="{StaticResource McTotalBrush}" FixedHeight="6" />
                     <TextBlock x:Name="SourceSpace" Style="{StaticResource McSecondary}" />
                     <TextBlock x:Name="SourcePath" Style="{StaticResource McBody}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                    <Button Style="{StaticResource McButton}" Click="OpenSource_Click" HorizontalAlignment="Left">
+                    <Button x:Name="OpenSourceButton" Style="{StaticResource McButton}" Click="OpenSource_Click" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <c:McIcon VerticalAlignment="Center" Glyph="&#xE838;" FontSize="12" />
                             <TextBlock x:Uid="Panel_OpenFolder" />
@@ -48,7 +48,7 @@
                     <c:FlowBar x:Name="TargetUsage" Plain="True" Fill="{StaticResource McFileBrush}" FixedHeight="6" />
                     <TextBlock x:Name="TargetSpace" Style="{StaticResource McSecondary}" />
                     <TextBlock x:Name="TargetPath" Style="{StaticResource McBody}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                    <Button Style="{StaticResource McButton}" Click="OpenTarget_Click" HorizontalAlignment="Left">
+                    <Button x:Name="OpenTargetButton" Style="{StaticResource McButton}" Click="OpenTarget_Click" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <c:McIcon VerticalAlignment="Center" Glyph="&#xE838;" FontSize="12" />
                             <TextBlock x:Uid="Panel_OpenFolder" />

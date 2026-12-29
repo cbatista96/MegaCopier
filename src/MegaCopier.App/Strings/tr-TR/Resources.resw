@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>Hatalı</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Bekleyen</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Atlanan</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Listeyi filtrele</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Bitenleri gizle</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Liste</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Sona taşı</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Her gün</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Her hafta</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Görev olarak kaydet</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Görev sıklığı</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>&quot;{0}&quot; görevi kaydedildi: {2} günü saat {1} için çalışacak.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>&quot;{0}&quot; görevi kaydedildi: her gün saat {1} için çalışacak.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>&quot;{0}&quot; görevi kaydedildi: her hafta, {2} ile aynı gün, saat {1} için çalışacak.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Oturum olmadan çalıştırmak için MegaCopier&apos;ın yanında mcopy.exe gerekir (yükleyici içerir).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Özelleştir</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Klasörler</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eşitleme yönü</value></data>
 </root>

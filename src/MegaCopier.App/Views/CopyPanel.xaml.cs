@@ -26,6 +26,17 @@ public sealed partial class CopyPanel : UserControl
         LessMeasure.Text = L.Get("Panel_Less");
         SetExpanded(false);
         ShowPlayPause(animate: false);
+        // Los botones con icono y texto no tienen nombre accesible propio (el texto va dentro de un panel): el lector
+        // de pantalla anunciaba solo «botón» en Saltar, Cancelar, Abrir carpeta...
+        foreach (var button in ButtonsPanel.Children.OfType<Button>())
+        {
+            if (string.IsNullOrEmpty(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(button))
+                && button.Content is Panel content && content.Children.OfType<TextBlock>().FirstOrDefault() is { Text.Length: > 0 } label)
+            {
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label.Text);
+            }
+        }
+
         SizeChanged += (_, e) => Adapt(e.NewSize.Width);
         // El tamaño del archivo usa su ancho real: reservar el de un archivo anterior dejaba
         // un hueco entre la velocidad y el texto, además de la separación normal de la fila.

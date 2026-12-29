@@ -200,6 +200,8 @@ C_ConflictPrompt	[r]emplacer, [i]gnorer, [g]arder les deux (majuscule = pour tou
 C_ConflictKeys	rig
 C_DoneIn	Terminé en {0}
 C_Summary	Copiés : {0} (repris : {1})   Ignorés : {2}   Erreurs : {3}
+C_DryRunSummary	Seraient copiés : {0}   Seraient ignorés : {1}   Erreurs : {2}
+C_DryRunBytes	Données qui seraient copiées : {0}
 C_Transferred	Transféré : {0}   Non recopié grâce à la reprise : {1}
 C_AverageSpeed	Vitesse moyenne : {0}/s
 C_Blocks	Blocs écartés à la reprise : {0}   Blocs réparés par la vérification : {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	La commande d’avant le démarrage a échoué ({1}) ; la copie n
 C_UsageExtras	Plus d’options :\n  --max-depth <n>        Niveaux de sous-dossiers (0 = le dossier seul)\n  --archive              Uniquement ce qui est marqué comme modifié, puis retire la marque\n  --dst                  Une heure exacte d’écart compte comme identique (changement d’heure)\n  --keep-compression     Conserve la compression NTFS\n  --flatten              Tout dans le dossier de destination, sans sous-dossiers\n  --keep-paths           Recrée les dossiers depuis le dossier commun des sources\n  --rename <masque>      Renomme pendant la copie : "*.bak", "copie de *.*"\n  --run-before "<commande>"  S’exécute avant de commencer ; en cas d’échec, rien n’est copié\n  Un fichier .mcignore dans un dossier indique ce qui n’en est jamais copié.
 C_RunUsage	Utilisation : mcopy run <liste.mclist>  (exécute une copie ou une tâche enregistrée, sans fenêtre)
 C_BadList	Impossible de lire la liste : {0}
+E_MoveNotSame	Non déplacé : la destination contient un fichier de même taille et de même date, mais son contenu est différent ou n’a pas pu être comparé. Les deux sont conservés.
+E_SyncUnreadable	Ce dossier n’a pas pu être lu ; son contenu n’est donc ni synchronisé ni supprimé de l’autre côté : {0}
+E_LogCopy	Copier {0} fichiers ({1}) vers {2}
+E_LogMove	Déplacer {0} fichiers ({1}) vers {2}
+E_LogDecrypt	Déchiffrer {0} fichiers ({1}) dans {2}
+E_LogSend	Envoyer {0} fichiers ({1}) à {2}
+E_LogSent	Envoyés : {0} ({1}). Déjà présents : {2}.
+E_LogSync	Synchroniser {0} ⇄ {1}. Changements : {2}.
+E_LogRetry	Nouvelle tentative ({0}/{1}) : {2}
+E_LogFolder	Impossible de copier les dates ou les attributs du dossier : {0}

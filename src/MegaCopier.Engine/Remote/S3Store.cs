@@ -60,6 +60,8 @@ internal sealed class S3Store : IRemoteStore
 
     public string RootId => _prefix;
 
+    public RemoteReplace Replacing => RemoteReplace.Overwrites;
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         var items = new List<RemoteItem>();
@@ -298,7 +300,17 @@ internal sealed class S3Store : IRemoteStore
 
         if (!response.IsSuccessStatusCode && !(method == HttpMethod.Delete && response.StatusCode == HttpStatusCode.NotFound))
         {
-            string detail = ReadElement(response.Content.ReadAsStream(), "Message") ?? response.ReasonPhrase ?? "";
+            string? detail = null;
+            try
+            {
+                detail = ReadElement(response.Content.ReadAsStream(), "Message");
+            }
+            catch (XmlException)
+            {
+                // Un error sin XML (respuesta vacía, un proxy...): vale con el código.
+            }
+
+            detail ??= response.ReasonPhrase ?? "";
             var status = response.StatusCode;
             response.Dispose();
             string message = $"S3 {method.Method} {key}: {(int)status} {detail}";

@@ -160,6 +160,7 @@ Files_FilterDone.Text	복사됨
 Files_FilterErrors.Text	오류
 Files_FilterPending.Text	대기 중
 Files_FilterSkipped.Text	건너뜀
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	목록 필터
 Files_HideFinished.Text	완료된 항목 숨기기
 Files_Menu.Text	목록
 Files_MoveBottom.Text	맨 끝으로 이동
@@ -606,6 +607,7 @@ Task_Once.Content	한 번
 Task_Daily.Content	매일
 Task_Weekly.Content	매주
 Task_Save.Text	작업으로 저장
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	작업 빈도
 Task_SavedOnce	작업 "{0}" 저장됨: {2} {1}에 실행됩니다.
 Task_SavedDaily	작업 "{0}" 저장됨: 매일 {1}에 실행됩니다.
 Task_SavedWeekly	작업 "{0}" 저장됨: 매주 {2}와 같은 요일 {1}에 실행됩니다.
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	로그인한 사람이 없어도 실행(창 없이)
 Task_NoCli	세션 없이 실행하려면 MegaCopier 옆에 mcopy.exe가 있어야 합니다(설치 프로그램에 포함).
 Settings_ToolbarCustomize.Text	사용자 지정
 Status_Folders.Text	폴더
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	동기화 방향

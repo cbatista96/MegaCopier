@@ -62,6 +62,9 @@ public enum SyncReason
     Renamed,
 }
 
+/// <summary>Una carpeta que no se pudo leer (sin permiso) al comparar.</summary>
+public sealed record UnreadableFolder(string Relative, string Path, string Message);
+
 /// <summary>
 /// Comparar y sincronizar el contenido de dos carpetas, en dos sentidos o como espejo, con las reglas de
 /// FreeFileSync. Para saber qué se borró en cada lado se recuerda el estado de la última sincronización (un .tsv por
@@ -72,16 +75,19 @@ public static class FolderSync
 {
     public const string TrashFolder = ".megacopier-borrados";
 
-    private static readonly EnumerationOptions Walk = new()
+    private static readonly EnumerationOptions OneLevel = new()
     {
-        RecurseSubdirectories = true,
-        IgnoreInaccessible = true,
+        IgnoreInaccessible = false, // una carpeta ilegible no es una carpeta vacía: se anota (ver Scan)
         AttributesToSkip = FileAttributes.ReparsePoint, // los enlaces no se siguen
         ReturnSpecialDirectories = false,
     };
 
-    /// <summary>Lo que hay en una carpeta, por ruta relativa (sin la papelera propia ni las copias a medias).</summary>
-    public static Dictionary<string, SyncEntry> Scan(string root, FileFilter filter)
+    /// <summary>
+    /// Lo que hay en una carpeta, por ruta relativa (sin la papelera propia ni las copias a medias). Las subcarpetas que no
+    /// se pueden leer se anotan en <paramref name="unreadable"/>: si se tomaran por vacías, su contenido parecería borrado
+    /// y se borraría del otro lado. Si es la propia carpeta la que no se puede leer, no se compara nada.
+    /// </summary>
+    public static Dictionary<string, SyncEntry> Scan(string root, FileFilter filter, ICollection<UnreadableFolder> unreadable, Func<DirectoryInfo, IEnumerable<FileSystemInfo>>? list = null)
     {
         var result = new Dictionary<string, SyncEntry>(StringComparer.OrdinalIgnoreCase);
         var folder = new DirectoryInfo(root);
@@ -90,7 +96,7 @@ public static class FolderSync
             return result;
         }
 
-        foreach (var info in folder.EnumerateFileSystemInfos("*", Walk))
+        foreach (var info in Walk(folder, folder, unreadable, list ?? (f => f.EnumerateFileSystemInfos("*", OneLevel))))
         {
             string relative = Path.GetRelativePath(root, info.FullName);
             if (relative.StartsWith(TrashFolder, StringComparison.OrdinalIgnoreCase) || relative.StartsWith(IO.RecoveryData.Folder, StringComparison.OrdinalIgnoreCase)
@@ -127,6 +133,58 @@ public static class FolderSync
         }
 
         return result;
+    }
+
+    private static IEnumerable<FileSystemInfo> Walk(DirectoryInfo root, DirectoryInfo start, ICollection<UnreadableFolder> unreadable, Func<DirectoryInfo, IEnumerable<FileSystemInfo>> list)
+    {
+        var pending = new Stack<DirectoryInfo>([start]);
+        while (pending.TryPop(out var folder))
+        {
+            List<FileSystemInfo> children;
+            try
+            {
+                children = [.. list(folder)];
+            }
+            catch (UnauthorizedAccessException ex) when (folder != root)
+            {
+                unreadable.Add(new UnreadableFolder(Path.GetRelativePath(root.FullName, folder.FullName), folder.FullName, ex.Message));
+                continue;
+            }
+
+            foreach (var child in children)
+            {
+                // Lo de Windows en la raíz de una unidad entera no se sincroniza (ni se puede leer).
+                if (folder == root && CopyPlanner.IsDriveSystemEntry(root.FullName, child.Name))
+                {
+                    continue;
+                }
+
+                yield return child;
+                if (child is DirectoryInfo sub)
+                {
+                    pending.Push(sub);
+                }
+            }
+        }
+    }
+
+    /// <summary>Quita de la comparación el contenido de las carpetas que no se pudieron leer en alguno de los dos lados.</summary>
+    public static void LeaveOut(
+        IReadOnlyCollection<UnreadableFolder> unreadable,
+        Dictionary<string, SyncEntry> left,
+        Dictionary<string, SyncEntry> right,
+        Dictionary<string, (SyncEntry Left, SyncEntry Right)> last)
+    {
+        foreach (var folder in unreadable)
+        {
+            string inside = folder.Relative + Path.DirectorySeparatorChar;
+            foreach (string key in left.Keys.Concat(right.Keys).Concat(last.Keys).Where(k => k.StartsWith(inside, StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                left.Remove(key);
+                right.Remove(key);
+                last.Remove(key);
+            }
+        }
     }
 
     /// <summary>Qué hay que hacer para que las dos carpetas queden sincronizadas.</summary>
@@ -330,7 +388,7 @@ public static class FolderSync
         }
     }
 
-    private static bool SameContent(string a, string b)
+    internal static bool SameContent(string a, string b, Action? check = null)
     {
         try
         {
@@ -345,6 +403,7 @@ public static class FolderSync
             int read;
             while ((read = first.ReadAtLeast(x, x.Length, throwOnEndOfStream: false)) > 0)
             {
+                check?.Invoke();
                 if (second.ReadAtLeast(y, read, throwOnEndOfStream: false) != read || !x.AsSpan(0, read).SequenceEqual(y.AsSpan(0, read)))
                 {
                     return false;

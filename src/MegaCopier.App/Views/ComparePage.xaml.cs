@@ -24,6 +24,9 @@ public sealed partial class ComparePage : UserControl
     public ComparePage()
     {
         InitializeComponent();
+        // Los dos botones dicen «Cambiar…»: el lector de pantalla debe decir de qué lado es cada uno.
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PickLeftButton, $"{L.Get("Compare_Change/Text")} ({L.Get("Compare_Left/Text")})");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PickRightButton, $"{L.Get("Compare_Change/Text")} ({L.Get("Compare_Right/Text")})");
         _loading = true;
         DirectionBox.SelectedIndex = 0;
         _loading = false;
@@ -67,7 +70,11 @@ public sealed partial class ComparePage : UserControl
             var items = await Task.Run(() =>
             {
                 var last = direction == SyncDirection.TwoWay ? FolderSync.LoadState(FolderSync.StateFile(left, right)) : [];
-                return FolderSync.Plan(FolderSync.Scan(left, filter), FolderSync.Scan(right, filter), last, direction, tolerance, left, right);
+                var unreadable = new List<UnreadableFolder>();
+                var leftFiles = FolderSync.Scan(left, filter, unreadable);
+                var rightFiles = FolderSync.Scan(right, filter, unreadable);
+                FolderSync.LeaveOut(unreadable, leftFiles, rightFiles, last); // la sincronización avisará de ellas
+                return FolderSync.Plan(leftFiles, rightFiles, last, direction, tolerance, left, right);
             });
             if (generation != _generation)
             {

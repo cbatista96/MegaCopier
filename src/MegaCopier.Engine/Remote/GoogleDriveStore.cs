@@ -29,6 +29,15 @@ internal sealed class GoogleDriveStore : IRemoteStore
 
     public string RootId { get; }
 
+    public RemoteReplace Replacing => RemoteReplace.DeleteAfter;
+
+    public bool IsEmpty(string folderId)
+    {
+        string query = Uri.EscapeDataString($"'{folderId.Replace("'", "\\'")}' in parents and trashed = false");
+        using var json = _http.SendJson(() => new HttpRequestMessage(HttpMethod.Get, $"{_base}drive/v3/files?q={query}&fields=nextPageToken,files(id)&pageSize=1"));
+        return json.RootElement.GetProperty("files").GetArrayLength() == 0 && !json.RootElement.TryGetProperty("nextPageToken", out _);
+    }
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         var items = new List<RemoteItem>();

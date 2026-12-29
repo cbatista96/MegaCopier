@@ -875,8 +875,8 @@
                         <StackPanel Grid.Column="1"><TextBlock x:Name="OptionsScriptsLabel" x:Uid="Options_Scripts" Style="{StaticResource McBody}" TextWrapping="Wrap" /><TextBlock x:Uid="Options_ScriptsHelp" Style="{StaticResource McSecondary}" TextWrapping="Wrap" /></StackPanel>
                         <TextBox x:Name="ScriptsBox" AutomationProperties.LabeledBy="{x:Bind OptionsScriptsLabel}" Grid.Row="1" Grid.Column="1" AcceptsReturn="True" MinHeight="80" FontFamily="Consolas" LostFocus="Changed" />
                         <!-- Ejemplos listos para usar (avisar al móvil, IFTTT, abrir el destino) -->
-                        <DropDownButton Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE710;" FontSize="12" /><TextBlock x:Uid="Scripts_AddExample" /></StackPanel>
+                        <DropDownButton Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" AutomationProperties.LabeledBy="{x:Bind AddExampleLabel}">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon VerticalAlignment="Center" Glyph="&#xE710;" FontSize="12" /><TextBlock x:Name="AddExampleLabel" x:Uid="Scripts_AddExample" /></StackPanel>
                             <DropDownButton.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                     <MenuFlyoutItem x:Uid="Scripts_ExampleNtfy" Tag="ntfy" Click="ScriptExample_Click" />

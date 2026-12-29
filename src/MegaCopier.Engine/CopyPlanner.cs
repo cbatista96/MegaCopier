@@ -63,6 +63,9 @@ internal static class CopyPlanner
         "swapfile.sys", "DumpStack.log", "DumpStack.log.tmp", "$WinREAgent", "$SysReset", "Config.Msi",
     };
 
+    /// <summary>Carpetas y archivos de Windows en la raíz de una unidad: no son del usuario.</summary>
+    internal static bool IsDriveSystemEntry(string folder, string name) => DriveSystemEntries.Contains(name) && IsDriveRoot(folder);
+
     /// <summary>La ruta es la raíz de una unidad ("E:\") o de un recurso de red ("\\servidor\recurso").</summary>
     public static bool IsDriveRoot(string path)
     {

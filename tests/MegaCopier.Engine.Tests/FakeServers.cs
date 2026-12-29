@@ -26,6 +26,9 @@ internal sealed class FakeHttpServer : IDisposable
 
     public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
 
+    /// <summary>Corta la conexión tras enviar estos bytes del cuerpo (un servidor o una red que se caen a mitad).</summary>
+    public int? CutBodyAt { get; set; }
+
     public List<string> Requests { get; } = [];
 
     private async Task AcceptAsync()
@@ -69,6 +72,13 @@ internal sealed class FakeHttpServer : IDisposable
                     }
 
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(head.Append("\r\n").ToString()));
+                    if (CutBodyAt is { } cut && request.Method == "GET" && response.Body is { } whole && whole.Length > cut)
+                    {
+                        await stream.WriteAsync(whole.AsMemory(0, cut));
+                        await stream.FlushAsync();
+                        return;
+                    }
+
                     if (response.Body is { Length: > 0 })
                     {
                         await stream.WriteAsync(response.Body);
@@ -192,6 +202,11 @@ internal sealed class FakeS3 : IDisposable
 
     public int BadSignatures { get; private set; }
 
+    public int? CutDownloadsAt { set => _server.CutBodyAt = value; }
+
+    /// <summary>El servidor rechaza las subidas (sin sitio, averiado...).</summary>
+    public bool RejectUploads { get; set; }
+
     public string Endpoint => $"http://127.0.0.1:{_server.Port}";
 
     private FakeResponse Handle(HttpRequest request, byte[] body)
@@ -217,6 +232,8 @@ internal sealed class FakeS3 : IDisposable
                     return List(request.Query("prefix") ?? "", request.Query("delimiter"), request.Query("continuation-token"));
                 case "GET":
                     return Objects.TryGetValue(key, out var data) ? new FakeResponse(200, data) : new FakeResponse(404);
+                case "PUT" when RejectUploads:
+                    return new FakeResponse(507);
                 case "PUT" when uploadId is not null:
                     int part = int.Parse(request.Query("partNumber")!, CultureInfo.InvariantCulture);
                     _uploads[uploadId][part] = body;
@@ -284,6 +301,9 @@ internal sealed class FakeS3 : IDisposable
 /// <summary>FTP de prueba sobre una carpeta (sin TLS): pasivo con EPSV, MLSD (o LIST estilo Unix), RETR, STOR, MKD, DELE, RMD.</summary>
 internal sealed class FakeFtp : IDisposable
 {
+    /// <summary>Cierra la conexión de datos tras estos bytes: en FTP parece un final normal.</summary>
+    public int? CutDownloadsAt { get; set; }
+
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly string _root;
     private readonly string _user;
@@ -389,7 +409,7 @@ internal sealed class FakeFtp : IDisposable
                                 break;
                             }
 
-                            Data(writer, passive!, data => data.Write(File.ReadAllBytes(Local(argument))));
+                            Data(writer, passive!, data => data.Write(File.ReadAllBytes(Local(argument)).AsSpan(..(int)Math.Min(CutDownloadsAt ?? int.MaxValue, new FileInfo(Local(argument)).Length))));
                             break;
                         case "STOR":
                             Data(writer, passive!, data =>

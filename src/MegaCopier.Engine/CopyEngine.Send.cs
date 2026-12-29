@@ -49,7 +49,7 @@ public sealed partial class CopyEngine
         progress.Start(totalBytes, totalFiles);
         _progress = progress;
         var (host, port) = ParsePeer(request.Destination);
-        Log(LogLevel.Info, $"Enviar {totalFiles} archivos ({FormatBytes(totalBytes)}) a {host}:{port}.");
+        Log(LogLevel.Info, Texts.F("E_LogSend", totalFiles, FormatBytes(totalBytes), $"{host}:{port}"));
         var throttle = new Throttle(() => _options.MaxBytesPerSecond);
 
         try
@@ -67,7 +67,7 @@ public sealed partial class CopyEngine
 
         progress.Finish();
         result.Elapsed = stopwatch.Elapsed;
-        Log(LogLevel.Info, $"Enviados {result.FilesCopied} ({FormatBytes(result.BytesTransferred)}), {result.FilesSkipped} ya estaban.");
+        Log(LogLevel.Info, Texts.F("E_LogSent", result.FilesCopied, FormatBytes(result.BytesTransferred), result.FilesSkipped));
         return result;
 
         async Task SendAllAsync()

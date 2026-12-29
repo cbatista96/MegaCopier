@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>Con errores</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>Pendientes</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>Omitidos</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Filtrar la lista</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>Ocultar los terminados</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>Lista</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>Mover al final</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>Cada día</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>Cada semana</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>Guardar como tarea</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Frecuencia de la tarea</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>Tarea «{0}» guardada: se hará el {2} a las {1}.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>Tarea «{0}» guardada: se hará cada día a las {1}.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>Tarea «{0}» guardada: se hará cada semana, el mismo día que el {2}, a las {1}.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>Para hacerla sin sesión hace falta mcopy.exe junto a MegaCopier (lo trae el instalador).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>Personalizar</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>Carpetas</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sentido de la sincronización</value></data>
 </root>

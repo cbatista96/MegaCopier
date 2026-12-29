@@ -58,6 +58,17 @@ internal static class Format
 
     public static string Speed(double bytesPerSecond) => Bytes(bytesPerSecond, twoDecimals: true) + "/s";
 
+    /// <summary>
+    /// El número de un porcentaje de avance (sin el signo). Se trunca, no se redondea: con pocos archivos pendientes,
+    /// el 99,97 % se mostraba como «100 %» sin haber terminado (el icono de la bandeja ya no llega a 100 hasta acabar).
+    /// </summary>
+    public static string PercentValue(double fraction, int decimals = 1)
+    {
+        double scale = decimals == 0 ? 1 : 10;
+        double value = Math.Floor((Math.Clamp(fraction, 0, 1) * 100 * scale) + 1e-6) / scale;
+        return value.ToString(decimals == 0 ? "0" : "0.0", Culture);
+    }
+
     public static string Duration(TimeSpan span)
     {
         // Las unidades vienen de la tabla de textos ("1 min 05 s", "1 хв 05 с", "1分 05秒").

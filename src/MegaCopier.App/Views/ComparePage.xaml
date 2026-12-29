@@ -31,7 +31,7 @@
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <TextBlock x:Uid="Compare_Left" Style="{StaticResource McStrong}" VerticalAlignment="Center" />
             <TextBlock x:Name="LeftPath" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="2" Style="{StaticResource McButton}" Click="PickLeft_Click"><TextBlock x:Uid="Compare_Change" /></Button>
+            <Button x:Name="PickLeftButton" Grid.Column="2" Style="{StaticResource McButton}" Click="PickLeft_Click"><TextBlock x:Uid="Compare_Change" /></Button>
             <TextBlock x:Uid="Compare_Right" Grid.Row="1" Style="{StaticResource McStrong}" VerticalAlignment="Center" />
             <TextBlock x:Name="RightPath" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <Button x:Name="PickRightButton" Grid.Row="1" Grid.Column="2" Style="{StaticResource McButton}" Click="PickRight_Click"><TextBlock x:Uid="Compare_Change" /></Button>
@@ -40,15 +40,15 @@
         <!-- Sentido, comparar y resumen -->
         <StackPanel Grid.Row="2" Spacing="6">
             <StackPanel x:Name="Controls" Orientation="Horizontal" Spacing="10">
-                <ComboBox x:Name="DirectionBox" MinWidth="240" SelectionChanged="Direction_SelectionChanged">
+                <ComboBox x:Name="DirectionBox" x:Uid="Compare_Direction" MinWidth="240" SelectionChanged="Direction_SelectionChanged">
                     <ComboBoxItem x:Uid="Sync_TwoWay" />
                     <ComboBoxItem x:Uid="Sync_LeftToRight" />
                     <ComboBoxItem x:Uid="Sync_RightToLeft" />
                 </ComboBox>
-                <Button Style="{StaticResource McButton}" Click="Compare_Click">
+                <Button Style="{StaticResource McButton}" Click="Compare_Click" AutomationProperties.LabeledBy="{x:Bind CompareRunLabel}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <c:McIcon VerticalAlignment="Center" Glyph="&#xE72C;" FontSize="12" />
-                        <TextBlock x:Uid="Compare_Run" />
+                        <TextBlock x:Name="CompareRunLabel" x:Uid="Compare_Run" />
                     </StackPanel>
                 </Button>
                 <CheckBox x:Name="ShowEqualBox" x:Uid="Compare_ShowEqual" Click="ShowEqual_Click" MinWidth="0" />
@@ -89,10 +89,10 @@
         <!-- Sincronizar -->
         <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
             <Button x:Name="SimulateButton" Style="{StaticResource McButton}" Click="Simulate_Click"><TextBlock x:Uid="Compare_Simulate" /></Button>
-            <Button x:Name="SyncButton" Style="{StaticResource McAccentButton}" Click="Sync_Click">
+            <Button x:Name="SyncButton" Style="{StaticResource McAccentButton}" Click="Sync_Click" AutomationProperties.LabeledBy="{x:Bind SyncLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <c:McIcon VerticalAlignment="Center" Glyph="&#xE895;" FontSize="12" />
-                    <TextBlock x:Uid="Compare_Sync" />
+                    <TextBlock x:Name="SyncLabel" x:Uid="Compare_Sync" />
                 </StackPanel>
             </Button>
         </StackPanel>

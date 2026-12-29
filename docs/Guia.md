@@ -360,7 +360,8 @@ Si no quieres que pregunte, elige una regla fija en *Ajustes > Copia > Si el arc
 reemplazar si es más nuevo, reemplazar si cambia el tamaño, conservar ambos o renombrar el que ya está. El patrón de
 nombres se puede cambiar (`{name} ({n}){ext}`, `{date}`…).
 
-Si el archivo de destino es idéntico al de origen, se omite sin preguntar.
+Si el archivo de destino es idéntico al de origen, se omite sin preguntar. Al **mover**, antes de borrar el original
+se compara también el contenido: si no es el mismo, se conservan los dos y se avisa.
 
 ### Si la carpeta ya existe
 
@@ -468,6 +469,9 @@ lado (y lo borra en el otro) o es nuevo, y **detecta los renombrados y movidos**
 copiarlos otra vez). Lo que se quita o se sustituye va a la **Papelera** (en USB y red, a la carpeta
 `.megacopier-borrados`).
 
+Si una carpeta no se puede leer (por permisos o por un error del disco), no se toca en ningún lado y aparece entre los
+errores: nunca se toma por vacía. Lo mismo vale para el espejo.
+
 ### Espejo
 
 El modo **Sincronizar (espejo)** deja el destino exactamente igual que el origen. Es en un solo sentido: lo que se borre en
@@ -495,12 +499,14 @@ Para recuperar: *Nueva > Restaurar una copia de seguridad…*, eliges la fecha y
 
 Al copiar o sincronizar, lo que se sobrescribe o se quita puede guardarse en una **carpeta de versiones** dentro del
 destino, en vez de perderse. Con **limpieza automática** (por ejemplo: una versión por día de la última semana, una por
-semana del último mes y una por mes del último año).
+semana del último mes y una por mes del último año). La versión anterior se guarda justo al sustituir el archivo: si la
+copia falla, el que había sigue en su sitio.
 
 ### Copia delta
 
 Al reemplazar archivos grandes (máquinas virtuales, bases de datos…), solo se escriben los **bloques que cambiaron**. Mucho
-más rápido, y se puede deshacer desde el historial.
+más rápido, y se puede deshacer desde el historial. Con la carpeta de versiones activada, el archivo se copia
+entero para poder guardar la versión anterior.
 
 ---
 
@@ -542,6 +548,11 @@ más rápido, y se puede deshacer desde el historial.
 
 Conecta el móvil o la cámara (en el móvil, elige *Transferir archivos*). *Nueva > Copiar desde un móvil, cámara o
 servidor…* para traer fotos, o *Copiar archivos a un móvil, cámara o servidor…* para llevar.
+
+Al **mover**, el original se borra solo cuando el archivo está completo en el otro lado; si allí ya había uno con el mismo
+nombre y tamaño, antes se compara el contenido. De las carpetas se quita lo que se ha copiado: lo que quede fuera del
+filtro sigue en su sitio. En un móvil, reemplazar un archivo exige borrar antes el anterior: si el cable se suelta en ese
+momento, vuelve a copiarlo desde el PC.
 
 ### LocalSend (iPhone y Android, sin cables)
 
@@ -852,8 +863,9 @@ La reanudación tras un apagón, paso a paso:
 2. Por bloques (64 MB por defecto): los datos se vacían al disco (`FlushFileBuffers`) y **solo después** se anota el bloque
    y su suma (XxHash128) en `archivo.ext.mcjournal`.
 3. Al reanudar manda el diario, no el tamaño del archivo: se descartan registros rotos (cada uno lleva su CRC32), se
-   comprueba que el origen no ha cambiado y se releen del disco los últimos bloques por si el disco «mintió» sobre lo que
-   había guardado.
+   comprueba que el origen no ha cambiado y se releen del disco todos los bloques ya confirmados, en el destino y también
+   en el origen, para comprobar su suma: así se detecta un disco que «mintió» o un origen modificado sin cambiar tamaño ni
+   fecha. Los bloques que no coinciden se vuelven a copiar. Esto supone leer más al reanudar.
 4. Al terminar: fechas y atributos, renombrado atómico al nombre final y borrado del diario.
 
 Tras un apagón se pierde como máximo un bloque.

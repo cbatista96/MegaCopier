@@ -18,6 +18,29 @@ Illustrations show the current development interface. Spanish notes use Spanish 
 ### Fixed
 
 - The Microsoft Store test version stays running when right-clicking in File Explorer. The package now declares the packaged desktop application runtime so opening a context menu does not close MegaCopier.
+- Resuming an interrupted copy now checks every block already copied, not just the last two. Before, a byte altered in an earlier block (with size and date unchanged) could end up in the final file even with verification off; those blocks are now copied again from the source. The same applies if the source changed a byte in an already-copied block without changing size or date: copying restarts from that block. Resuming therefore reads more (destination and source).
+- If a file still fails verification after repair, the previous file at the destination is kept intact. Before, for small files, delta updates, encrypted copies, EFS copies and copies made by the system or the server, the faulty copy replaced the previous file even though the result reported the failure.
+- `mcopy --dry-run` summarizes what would be copied and skipped, without showing "Copied", time or speed for a copy that did not happen.
+- The File row shows the name and paths that match the displayed byte count and percentage when files are copied in parallel.
+- Progress percentages no longer round up to 100% while there are still bytes left to copy.
+- Screen readers can identify more buttons, filters, and options fields, and distinguish between opening the source and destination folders.
+- When moving, if the destination already has a file with the same name, size and date, the contents are compared before the original is deleted. If they differ, both are kept and you are told; before, the original was deleted as if the copy were good.
+- When syncing or mirroring, a folder that cannot be read is no longer treated as empty: before, its contents were removed from the other side. That folder is now left as it is and listed among the errors. “Compare and sync” no longer suggests deleting it either.
+- With the versions folder on, the previous version is saved at the moment the file is replaced, also when moving within the same drive. Before, if the copy failed, the file disappeared from its place (it was left only in the versions folder), and if it was in use the whole copy stopped.
+- Two copies of the same file to the same destination at the same time no longer mix their data in the temporary file.
+- Resuming in rescue mode remembers the parts of the file that could not be read: the file stays marked as incomplete and, when moving, the original is not deleted.
+- If an encrypted file fails verification, only that file fails and the copy continues with the rest.
+- Interrupted delta updates can also be undone for files larger than 2 GB, and an interruption right at the start no longer leaves the file under another name.
+- When copying from several sources at once, if an alternate one fails at the end the copy continues with the main one instead of failing.
+- While waiting to retry, for the drive to come back, for free space or for your decision, the last speed is no longer shown as if copying were still going on.
+- Copy log messages appear in the chosen language; some were always in Spanish.
+- In the existing-file prompt, screen readers no longer announce “They are the same” when the files differ. In “Compare and sync”, the direction and each “Change…” button are identified.
+- Moving a folder from a phone, server or cloud only removes what was copied. Before, the whole folder was deleted, including files left out by the filter, files created during the copy and Google documents.
+- When moving to or from a phone, server or cloud, if the file already exists on the other side the contents are compared before the original is deleted. Before, a matching size (and date, when bringing it to the PC) was enough.
+- When bringing a file from a phone, server or cloud, the one on the PC is not replaced until the new one has been checked. Before, if the check failed, both were lost.
+- Replacing a file on a server or cloud no longer deletes the old one before uploading the new one: if the upload is rejected, the old one is still there.
+- If an S3 server answers with an error and no explanation, only that file fails and the copy continues with the rest.
+- MegaCopier no longer keeps every finished copy in memory: removing them from the list releases them. Previously, with many copies, it could take up more than 1 GB.
 
 ## [1.9.0] - 2026-10-27
 

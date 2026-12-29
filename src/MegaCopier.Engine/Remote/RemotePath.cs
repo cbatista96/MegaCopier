@@ -80,6 +80,19 @@ public sealed record RemoteItem(string Id, string Name, bool IsFolder, long Size
 /// <summary>Un móvil o cámara conectado.</summary>
 public sealed record MtpDeviceInfo(string Id, string Name);
 
+/// <summary>Cómo se sustituye en un sitio remoto un archivo que ya existe.</summary>
+public enum RemoteReplace
+{
+    /// <summary>Hay que quitar antes el que hay (móviles: no admiten subir encima ni cambiar nombres con garantías).</summary>
+    DeleteFirst,
+
+    /// <summary>Subir con el mismo nombre sustituye al que hay (servidores): no se borra nada.</summary>
+    Overwrites,
+
+    /// <summary>Admite dos con el mismo nombre (Google Drive): el anterior se quita cuando el nuevo ya está completo.</summary>
+    DeleteAfter,
+}
+
 /// <summary>
 /// Lo que el motor necesita de un sitio remoto (móvil, FTP, WebDAV, S3, SFTP): recorrer carpetas, leer, subir, crear
 /// carpetas y borrar. Cada protocolo tiene su implementación; las pruebas usan una de mentira en memoria.
@@ -100,6 +113,14 @@ public interface IRemoteStore : IDisposable
 
     /// <summary>Borra un archivo, o una carpeta con todo lo que tenga dentro.</summary>
     void Delete(string objectId, bool recursive);
+
+    RemoteReplace Replacing => RemoteReplace.DeleteFirst;
+
+    /// <summary>
+    /// Si la carpeta no tiene nada dentro. Los sitios que esconden cosas en <see cref="Children"/> (documentos de Google,
+    /// cuadernos de OneNote) tienen que contarlas aquí: si no, al mover se borrarían con la carpeta.
+    /// </summary>
+    bool IsEmpty(string folderId) => Children(folderId).Count == 0;
 }
 
 public static class MtpDevices

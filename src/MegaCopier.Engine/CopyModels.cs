@@ -210,6 +210,9 @@ internal enum FaultPoint
     AfterChunkFlush,
     AfterJournalAppend,
     BeforeVerify,
+
+    /// <summary>Copia diferencial: el archivo anterior ya se llama .mcpart y todavía no se ha cambiado nada.</summary>
+    DeltaStarted,
 }
 
 /// <summary>Puntos de inyección de fallos para probar la recuperación (solo pruebas).</summary>
@@ -221,6 +224,9 @@ internal interface IFaultInjector
     void BeforeRead(long offset, int length)
     {
     }
+
+    /// <summary>Con inyector, todo va por el camino por bloques salvo que la prueba pida los rápidos (archivo pequeño y diferencial).</summary>
+    bool FastPaths => false;
 }
 
 /// <summary>Por qué falló un archivo, para mostrar un mensaje claro y traducido (el texto técnico va aparte).</summary>
@@ -251,6 +257,7 @@ public static class FileErrors
     public static FileErrorKind Classify(Exception exception) => exception switch
     {
         CopyPlanException { InnerException: { } inner } => Classify(inner),
+        CopyVerificationException => FileErrorKind.HashMismatch,
         UnauthorizedAccessException => FileErrorKind.AccessDenied,
         PathTooLongException => FileErrorKind.PathTooLong,
         FileNotFoundException or DirectoryNotFoundException => FileErrorKind.NotFound,

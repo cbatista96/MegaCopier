@@ -15,11 +15,13 @@ internal sealed partial class FileTransfer
         string partialPath = destinationPath + PartialSuffix;
         var result = new FileTransferResult();
         _current = result;
+        bool created = false;
         try
         {
             using (var source = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan))
             using (var destination = new FileStream(partialPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
             {
+                created = true;
                 long length = source.Length;
                 var hasher = FileHasher.Create(_options.HashAlgorithm);
                 EncryptedFile.Encrypt(source, destination, length, _options.EncryptionPassword, _options.EncryptionSalt, (block, count) =>
@@ -41,20 +43,31 @@ internal sealed partial class FileTransfer
             if (_options.Verify && result.SourceHash is { } expected)
             {
                 _progress.SetPhase(CopyPhase.Verifying);
+                HitBeforeVerify(partialPath);
                 var check = FileHasher.Create(_options.HashAlgorithm)!;
                 using (var written = new FileStream(partialPath, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan))
                 {
-                    EncryptedFile.Decrypt(written, Stream.Null, _options.EncryptionPassword, (block, count) => check.Append(block.AsSpan(0, count)), cancellationToken);
+                    try
+                    {
+                        EncryptedFile.Decrypt(written, Stream.Null, _options.EncryptionPassword, (block, count) => check.Append(block.AsSpan(0, count)), cancellationToken);
+                    }
+                    catch (Exception ex) when (ex is System.Security.Cryptography.CryptographicException or EndOfStreamException)
+                    {
+                        // Lo escrito no se puede descifrar: falla este archivo (con sus reintentos), no el trabajo entero.
+                        throw new CopyVerificationException(Texts.Get("E_HashMismatch"));
+                    }
                 }
 
                 result.DestinationHash = check.Finish();
                 _progress.SetPhase(CopyPhase.Copying);
             }
 
+            ThrowIfNotVerified(result);
             File.SetLastWriteTimeUtc(partialPath, File.GetLastWriteTimeUtc(sourcePath));
             if (File.Exists(destinationPath))
             {
                 File.SetAttributes(destinationPath, FileAttributes.Normal);
+                Replacing?.Invoke(destinationPath);
             }
 
             File.Move(partialPath, destinationPath, overwrite: true);
@@ -62,7 +75,11 @@ internal sealed partial class FileTransfer
         }
         catch
         {
-            IoHelpers.DeleteIfExists(partialPath);
+            if (created)
+            {
+                IoHelpers.DeleteIfExists(partialPath); // solo el nuestro: otro trabajo puede estar escribiendo el suyo
+            }
+
             throw;
         }
     }

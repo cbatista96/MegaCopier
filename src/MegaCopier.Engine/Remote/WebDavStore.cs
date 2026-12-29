@@ -50,6 +50,8 @@ internal sealed class WebDavStore : IRemoteStore
 
     private Uri Url(string id) => new(_base, string.Join('/', id.Split('/').Select(s => s.Length == 0 ? s : Uri.EscapeDataString(s))));
 
+    public RemoteReplace Replacing => RemoteReplace.Overwrites;
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         string folder = parentId.Length == 0 || parentId.EndsWith('/') ? parentId : parentId + "/";

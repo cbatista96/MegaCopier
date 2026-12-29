@@ -162,6 +162,7 @@ Files_FilterDone.Text	Copiados	Copied
 Files_FilterErrors.Text	Con errores	With errors
 Files_FilterPending.Text	Pendientes	Pending
 Files_FilterSkipped.Text	Omitidos	Skipped
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Filtrar la lista	Filter the list
 Files_HideFinished.Text	Ocultar los terminados	Hide finished
 Files_Menu.Text	Lista	List
 Files_MoveBottom.Text	Mover al final	Move to bottom
@@ -608,6 +609,7 @@ Task_Once.Content	Una vez	Once
 Task_Daily.Content	Cada día	Every day
 Task_Weekly.Content	Cada semana	Every week
 Task_Save.Text	Guardar como tarea	Save as task
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Frecuencia de la tarea	Task frequency
 Task_SavedOnce	Tarea «{0}» guardada: se hará el {2} a las {1}.	Task "{0}" saved: it will run on {2} at {1}.
 Task_SavedDaily	Tarea «{0}» guardada: se hará cada día a las {1}.	Task "{0}" saved: it will run every day at {1}.
 Task_SavedWeekly	Tarea «{0}» guardada: se hará cada semana, el mismo día que el {2}, a las {1}.	Task "{0}" saved: it will run every week, on the same weekday as {2}, at {1}.
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	Hacerla también aunque no haya nadie con la sesión inic
 Task_NoCli	Para hacerla sin sesión hace falta mcopy.exe junto a MegaCopier (lo trae el instalador).	Running without a session needs mcopy.exe next to MegaCopier (the installer includes it).
 Settings_ToolbarCustomize.Text	Personalizar	Customize
 Status_Folders.Text	Carpetas	Folders
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Sentido de la sincronización	Sync direction

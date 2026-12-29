@@ -18,6 +18,29 @@ Las ilustraciones muestran la interfaz de desarrollo actual. Las notas en españ
 ### Arreglado
 
 - La versión de prueba para Microsoft Store conserva el proceso abierto al hacer clic derecho en el Explorador. El paquete declara el modo de aplicación de escritorio empaquetada para que abrir el menú contextual no cierre MegaCopier.
+- Al reanudar una copia interrumpida se comprueban todos los bloques ya copiados, no solo los dos últimos. Antes, un byte alterado en un bloque anterior (sin cambiar tamaño ni fecha) podía acabar en el archivo final aunque la verificación estuviera desactivada; ahora esos bloques se vuelven a copiar desde el origen. Lo mismo ocurre si es el origen el que cambió un byte en un bloque ya copiado sin variar tamaño ni fecha: se vuelve a copiar desde ese bloque. Por eso reanudar lee más (destino y origen).
+- Si la verificación de un archivo no coincide ni tras repararlo, el archivo anterior del destino se conserva intacto. Antes, en archivos pequeños, actualizaciones diferenciales, copias cifradas, copias EFS y copias hechas por el sistema o el servidor, la copia defectuosa sustituía al archivo anterior aunque el resultado indicara el fallo.
+- `mcopy --dry-run` resume lo que se copiaría y se omitiría, sin mostrar «Copiados», tiempo ni velocidad de una copia que no ha ocurrido.
+- La fila «Archivo» muestra el nombre y las rutas del archivo al que corresponden los bytes y el porcentaje cuando se copian varios archivos en paralelo.
+- Los porcentajes de avance ya no redondean al 100 % cuando todavía faltan bytes.
+- Los lectores de pantalla pueden identificar más botones, filtros y campos de opciones, y distinguir entre abrir la carpeta de origen y la de destino.
+- Al mover, si en el destino ya hay un archivo con el mismo nombre, tamaño y fecha, se compara el contenido antes de borrar el original. Si no es el mismo, se conservan los dos y se avisa; antes el original se borraba dando la copia por buena.
+- Al sincronizar o hacer una copia en espejo, una carpeta que no se puede leer ya no se toma por vacía: antes su contenido se quitaba del otro lado. Ahora esa carpeta se deja como está y aparece entre los errores. «Comparar y sincronizar» tampoco propone borrarla.
+- Con la carpeta de versiones activada, la versión anterior se guarda justo al sustituir el archivo, también al mover dentro del mismo disco. Antes, si la copia fallaba, el archivo desaparecía de su sitio (quedaba solo en la carpeta de versiones), y si estaba en uso se detenía toda la copia.
+- Dos copias a la vez del mismo archivo al mismo destino ya no mezclan sus datos en el archivo temporal.
+- Al reanudar en modo rescate se recuerdan las partes del archivo que no se pudieron leer: el archivo sigue marcado como incompleto y, al mover, no se borra el original.
+- Si un archivo cifrado no supera la verificación, falla solo ese archivo y la copia sigue con los demás.
+- Las actualizaciones diferenciales interrumpidas se pueden deshacer también en archivos de más de 2 GB, y un corte en el momento de empezar ya no deja el archivo con otro nombre.
+- Al copiar desde varios orígenes a la vez, si uno de los alternativos falla al final se sigue con el principal en lugar de dar error.
+- Mientras se espera para reintentar, a que vuelva el disco, a que haya espacio o a tu decisión, ya no se muestra la última velocidad como si siguiera copiando.
+- Los mensajes del registro de la copia salen en el idioma elegido; algunos estaban siempre en español.
+- En el aviso de archivo existente, los lectores de pantalla ya no anuncian «Son iguales» cuando los archivos son distintos. En «Comparar y sincronizar» se identifican el sentido y cada botón «Cambiar…».
+- Al mover una carpeta desde un móvil, un servidor o una nube solo se quita lo que se ha copiado. Antes se borraba la carpeta entera, con los archivos que el filtro había dejado fuera, los creados durante la copia y los documentos de Google.
+- Al mover a un móvil, un servidor o una nube, o desde ellos, si el archivo ya existe en el otro lado se compara el contenido antes de borrar el original. Antes bastaba con que coincidiera el tamaño (y la fecha, al traerlo al PC).
+- Al traer un archivo de un móvil, un servidor o una nube, el que hubiera en el PC no se sustituye hasta comprobar el nuevo. Antes, si la comprobación fallaba, se perdían los dos.
+- Al reemplazar un archivo en un servidor o una nube ya no se borra el anterior antes de subir el nuevo: si la subida se rechaza, el anterior sigue ahí.
+- Si un servidor S3 responde con un error sin explicación, falla ese archivo y la copia sigue con los demás.
+- MegaCopier ya no retiene en memoria todas las copias terminadas: al quitarlas de la lista se liberan. Antes, con muchas copias, podía ocupar más de 1 GB.
 
 ## [1.9.0] - 2026-10-27
 

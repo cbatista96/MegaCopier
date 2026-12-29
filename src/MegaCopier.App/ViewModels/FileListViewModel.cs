@@ -209,7 +209,7 @@ public sealed partial class FileListViewModel : INotifyPropertyChanged, IDisposa
         list.Changed += OnChanged;
         _timer = dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(150);
-        _timer.Tick += (_, _) => Flush();
+        _timer.Tick += OnTick;
         _timer.Start();
     }
 
@@ -278,8 +278,11 @@ public sealed partial class FileListViewModel : INotifyPropertyChanged, IDisposa
     public void Dispose()
     {
         _timer.Stop();
+        _timer.Tick -= OnTick; // el temporizador es de Windows: con el aviso puesto, él y esta lista no se liberarían nunca
         _list.Changed -= OnChanged;
     }
+
+    private void OnTick(DispatcherQueueTimer sender, object args) => Flush();
 
     /// <summary>
     /// Tras cambiar el orden, las filas se colocan en su sitio moviendo solo las que cambiaron (sin vaciar la lista):

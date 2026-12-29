@@ -200,6 +200,8 @@ C_ConflictPrompt	[s]ostituisci, s[a]lta, [m]antieni entrambi (maiuscola = per tu
 C_ConflictKeys	sam
 C_DoneIn	Terminato in {0}
 C_Summary	Copiati: {0} (ripresi: {1})   Saltati: {2}   Errori: {3}
+C_DryRunSummary	Verrebbero copiati: {0}   Verrebbero saltati: {1}   Errori: {2}
+C_DryRunBytes	Dati che verrebbero copiati: {0}
 C_Transferred	Trasferito: {0}   Non ricopiato grazie alla ripresa: {1}
 C_AverageSpeed	Velocità media: {0}/s
 C_Blocks	Blocchi scartati alla ripresa: {0}   Blocchi riparati dalla verifica: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	Il comando prima dell'avvio non è riuscito ({1}), quindi la copi
 C_UsageExtras	Altre opzioni:\n  --max-depth <n>        Livelli di sottocartelle (0 = solo la cartella)\n  --archive              Solo ciò che è segnato come modificato, poi toglie il segno\n  --dst                  Un'ora esatta di differenza conta come uguale (ora legale)\n  --keep-compression     Mantiene la compressione NTFS\n  --flatten              Tutto nella cartella di destinazione, senza sottocartelle\n  --keep-paths           Ricrea le cartelle da quella comune alle origini\n  --rename <maschera>    Rinomina durante la copia: "*.bak", "copia di *.*"\n  --run-before "<comando>"   Si esegue prima di iniziare; se fallisce, non si copia\n  Un file .mcignore in una cartella indica cosa non copiarne mai.
 C_RunUsage	Uso: mcopy run <lista.mclist>  (esegue una copia o attività salvata, senza finestra)
 C_BadList	Impossibile leggere l'elenco: {0}
+E_MoveNotSame	Non spostato: nella destinazione c’è un file con la stessa dimensione e data, ma il contenuto è diverso o non è stato possibile confrontarlo. Vengono conservati entrambi.
+E_SyncUnreadable	Impossibile leggere questa cartella: il suo contenuto non viene sincronizzato né eliminato dall’altro lato: {0}
+E_LogCopy	Copia di {0} file ({1}) in {2}
+E_LogMove	Spostamento di {0} file ({1}) in {2}
+E_LogDecrypt	Decifratura di {0} file ({1}) in {2}
+E_LogSend	Invio di {0} file ({1}) a {2}
+E_LogSent	Inviati: {0} ({1}). Già presenti: {2}.
+E_LogSync	Sincronizza {0} ⇄ {1}. Modifiche: {2}.
+E_LogRetry	Nuovo tentativo ({0}/{1}): {2}
+E_LogFolder	Impossibile copiare le date o gli attributi della cartella: {0}

@@ -19,10 +19,10 @@
                 <TextBlock x:Uid="History_Title" Style="{StaticResource McTitle}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                <Button Style="{StaticResource McButton}" Click="Clear_Click">
+                <Button Style="{StaticResource McButton}" Click="Clear_Click" AutomationProperties.LabeledBy="{x:Bind ClearLabel}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <c:McIcon VerticalAlignment="Center" Glyph="&#xE74D;" FontSize="12" />
-                        <TextBlock x:Uid="History_Clear" />
+                        <TextBlock x:Name="ClearLabel" x:Uid="History_Clear" />
                     </StackPanel>
                 </Button>
             </StackPanel>

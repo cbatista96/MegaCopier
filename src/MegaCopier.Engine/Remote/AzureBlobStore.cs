@@ -53,6 +53,8 @@ internal sealed class AzureBlobStore : IRemoteStore
 
     public string RootId => _prefix;
 
+    public RemoteReplace Replacing => RemoteReplace.Overwrites;
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         var items = new List<RemoteItem>();

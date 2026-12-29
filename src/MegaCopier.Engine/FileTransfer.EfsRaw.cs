@@ -41,16 +41,19 @@ internal sealed partial class FileTransfer
             if (_options.Verify && result.SourceHash is { } expected)
             {
                 _progress.SetPhase(CopyPhase.Verifying);
+                HitBeforeVerify(partialPath);
                 var check = FileHasher.Create(_options.HashAlgorithm)!;
                 EfsRaw.Export(partialPath, block => check.Append(block));
                 result.DestinationHash = check.Finish();
                 _progress.SetPhase(CopyPhase.Copying);
             }
 
+            ThrowIfNotVerified(result);
             File.SetLastWriteTimeUtc(partialPath, File.GetLastWriteTimeUtc(sourcePath));
             if (File.Exists(destinationPath))
             {
                 File.SetAttributes(destinationPath, FileAttributes.Normal);
+                Replacing?.Invoke(destinationPath);
             }
 
             File.Move(partialPath, destinationPath, overwrite: true);

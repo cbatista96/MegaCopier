@@ -30,14 +30,14 @@
             </Grid.RowDefinitions>
             <TextBox x:Name="SearchBox" x:Uid="Files_Search" TextChanged="Search_TextChanged" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
             <StackPanel x:Name="ListToggles" Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="4,0,0,0" VerticalAlignment="Center">
-                <CheckBox x:Name="HideFinishedBox" Checked="HideFinished_Changed" Unchecked="HideFinished_Changed" MinWidth="0">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><c:McIcon Glyph="&#xED1A;" FontSize="13" VerticalAlignment="Center" /><TextBlock x:Uid="Files_HideFinished" VerticalAlignment="Center" /></StackPanel>
+                <CheckBox x:Name="HideFinishedBox" Checked="HideFinished_Changed" Unchecked="HideFinished_Changed" MinWidth="0" AutomationProperties.LabeledBy="{x:Bind HideFinishedLabel}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:McIcon Glyph="&#xED1A;" FontSize="13" VerticalAlignment="Center" /><TextBlock x:Name="HideFinishedLabel" x:Uid="Files_HideFinished" VerticalAlignment="Center" /></StackPanel>
                 </CheckBox>
-                <CheckBox x:Name="AutoScrollBox" IsChecked="True" MinWidth="0">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><c:McIcon Glyph="&#xE74B;" FontSize="13" VerticalAlignment="Center" /><TextBlock x:Uid="Files_AutoScroll" VerticalAlignment="Center" /></StackPanel>
+                <CheckBox x:Name="AutoScrollBox" IsChecked="True" MinWidth="0" AutomationProperties.LabeledBy="{x:Bind AutoScrollLabel}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:McIcon Glyph="&#xE74B;" FontSize="13" VerticalAlignment="Center" /><TextBlock x:Name="AutoScrollLabel" x:Uid="Files_AutoScroll" VerticalAlignment="Center" /></StackPanel>
                 </CheckBox>
             </StackPanel>
-            <ComboBox x:Name="FilterBox" Grid.Column="3" MinWidth="150" VerticalAlignment="Center" SelectionChanged="Filter_SelectionChanged">
+            <ComboBox x:Name="FilterBox" x:Uid="Files_Filter" Grid.Column="3" MinWidth="150" VerticalAlignment="Center" SelectionChanged="Filter_SelectionChanged">
                 <ComboBoxItem><StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon Glyph="&#xE8FD;" FontSize="13" VerticalAlignment="Center" /><TextBlock x:Uid="Files_FilterAll" VerticalAlignment="Center" /></StackPanel></ComboBoxItem>
                 <ComboBoxItem><StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon Glyph="&#xE823;" FontSize="13" VerticalAlignment="Center" /><TextBlock x:Uid="Files_FilterPending" VerticalAlignment="Center" /></StackPanel></ComboBoxItem>
                 <ComboBoxItem><StackPanel Orientation="Horizontal" Spacing="8"><c:McIcon Glyph="&#xE73E;" FontSize="13" Foreground="{StaticResource McSuccessBrush}" VerticalAlignment="Center" /><TextBlock x:Uid="Files_FilterDone" VerticalAlignment="Center" /></StackPanel></ComboBoxItem>

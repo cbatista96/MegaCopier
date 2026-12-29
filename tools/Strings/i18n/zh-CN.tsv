@@ -160,6 +160,7 @@ Files_FilterDone.Text	已复制
 Files_FilterErrors.Text	有错误
 Files_FilterPending.Text	待处理
 Files_FilterSkipped.Text	已跳过
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	筛选列表
 Files_HideFinished.Text	隐藏已完成
 Files_Menu.Text	列表
 Files_MoveBottom.Text	移到末尾
@@ -606,6 +607,7 @@ Task_Once.Content	一次
 Task_Daily.Content	每天
 Task_Weekly.Content	每周
 Task_Save.Text	保存为任务
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	任务频率
 Task_SavedOnce	任务“{0}”已保存：将于 {2} {1} 运行。
 Task_SavedDaily	任务“{0}”已保存：将于每天 {1} 运行。
 Task_SavedWeekly	任务“{0}”已保存：将于每周与 {2} 相同的星期几 {1} 运行。
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	即使无人登录也运行（不显示窗口）
 Task_NoCli	不登录运行需要 MegaCopier 旁边有 mcopy.exe（安装程序已包含）。
 Settings_ToolbarCustomize.Text	自定义
 Status_Folders.Text	文件夹
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	同步方向

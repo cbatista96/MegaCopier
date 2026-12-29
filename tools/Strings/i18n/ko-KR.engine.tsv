@@ -200,6 +200,8 @@ C_ConflictPrompt	[r] 바꾸기, [s] 건너뛰기, [k] 둘 다 유지(대문자 =
 C_ConflictKeys	rsk
 C_DoneIn	{0} 만에 완료
 C_Summary	복사: {0}(이어서: {1})   건너뜀: {2}   오류: {3}
+C_DryRunSummary	복사 예정: {0}   건너뛸 예정: {1}   오류: {2}
+C_DryRunBytes	복사할 데이터: {0}
 C_Transferred	전송: {0}   이어하기 덕분에 다시 복사하지 않음: {1}
 C_AverageSpeed	평균 속도: {0}/s
 C_Blocks	재개 시 버린 블록: {0}   확인으로 복구한 블록: {1}
@@ -280,3 +282,13 @@ E_BeforeFailed	시작 전 명령이 실패하여({1}) 복사를 시작하지 않
 C_UsageExtras	추가 옵션:\n  --max-depth <n>        하위 폴더 수준(0 = 폴더만)\n  --archive              변경됨으로 표시된 것만 복사한 후 표시 지우기(증분)\n  --dst                  정확히 1시간 차이는 같은 것으로 간주(일광 절약 시간)\n  --keep-compression     NTFS 압축 유지\n  --flatten              하위 폴더 없이 모두 대상 폴더로\n  --keep-paths           원본들의 공통 폴더부터 폴더 구조 재현\n  --rename <마스크>      복사할 때 이름 바꾸기: "*.bak", "복사본 *.*"\n  --run-before "<명령>"      시작 전에 실행, 실패하면 복사하지 않음\n  폴더의 .mcignore 파일에 그 폴더에서 절대 복사하지 않을 항목을 적습니다.
 C_RunUsage	사용법: mcopy run <목록.mclist>  (저장된 복사나 작업을 창 없이 실행)
 C_BadList	목록을 읽을 수 없습니다: {0}
+E_MoveNotSame	이동하지 않음: 대상에 크기와 날짜가 같은 파일이 있지만 내용이 다르거나 비교할 수 없습니다. 두 파일을 모두 유지합니다.
+E_SyncUnreadable	이 폴더를 읽을 수 없어 내용을 동기화하지 않으며 반대쪽에서도 삭제하지 않습니다: {0}
+E_LogCopy	파일 {0}개({1})를 {2}(으)로 복사
+E_LogMove	파일 {0}개({1})를 {2}(으)로 이동
+E_LogDecrypt	파일 {0}개({1})를 {2}에 복호화
+E_LogSend	파일 {0}개({1})를 {2}(으)로 보내기
+E_LogSent	보냄: {0}({1}). 이미 있음: {2}.
+E_LogSync	{0} ⇄ {1} 동기화. 변경: {2}.
+E_LogRetry	다시 시도 중({0}/{1}): {2}
+E_LogFolder	폴더의 날짜 또는 특성을 복사할 수 없습니다: {0}

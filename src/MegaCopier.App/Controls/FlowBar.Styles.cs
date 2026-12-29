@@ -148,14 +148,14 @@ public sealed partial class FlowBar
             int done = (int)Math.Round(value * cells);
             _terminalBody.Text = IsIndeterminate
                 ? "[" + new string('·', cells) + "]"
-                : $"[{new string('#', done)}{new string('·', cells - done)}] {value * 100,5:0.0}%";
+                : $"[{new string('#', done)}{new string('·', cells - done)}] {ViewModels.Format.PercentValue(value),5}%";
         }
 
         bool inside = _settings.Text == BarText.Inside && BarKind != BarStyle.Terminal && double.IsNaN(FixedHeight) && !IsIndeterminate;
         _text.Visibility = inside ? Visibility.Visible : Visibility.Collapsed;
         if (inside)
         {
-            _text.Text = (value * 100).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " %";
+            _text.Text = ViewModels.Format.PercentValue(value) + " %";
         }
     }
 

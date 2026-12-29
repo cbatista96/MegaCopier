@@ -102,6 +102,31 @@ public sealed class TechnologyTests : IDisposable
         Assert.False(File.Exists(copy + ".mcpart"));
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void A_copy_that_fails_verification_does_not_replace_the_previous_destination(bool small, bool move)
+    {
+        string source = Write("src/datos.bin", new string('n', small ? 200_000 : 3_000_000));
+        string target = Write("dst/datos.bin", "versión anterior válida");
+        var options = Options();
+        options.Verify = true;
+        options.ForceSystemCopy = !small; // archivo pequeño: camino rápido; grande: copia del sistema
+        options.Move = move;
+        var engine = new CopyEngine(options) { FaultInjector = new LyingDisk(), SameVolumeOverride = (_, _) => false };
+
+        var result = engine.Run(new CopyJobRequest([source], _temp.Combine("dst")));
+
+        Assert.False(result.Success);
+        Assert.Equal(FileErrorKind.HashMismatch, Assert.Single(result.Failures).Kind);
+        Assert.Equal("versión anterior válida", File.ReadAllText(target));
+        Assert.False(File.Exists(target + ".mcpart"));
+        Assert.True(File.Exists(source));
+        Assert.Equal(FileState.Failed, Assert.Single(engine.Files.Snapshot()).State);
+    }
+
     [Fact]
     public void ManySmallFilesInParallelWithLargeOnesInBetween()
     {

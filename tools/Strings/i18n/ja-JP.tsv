@@ -160,6 +160,7 @@ Files_FilterDone.Text	コピー済み
 Files_FilterErrors.Text	エラー
 Files_FilterPending.Text	保留中
 Files_FilterSkipped.Text	スキップ
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	一覧を絞り込む
 Files_HideFinished.Text	完了したものを隠す
 Files_Menu.Text	一覧
 Files_MoveBottom.Text	最後へ移動
@@ -606,6 +607,7 @@ Task_Once.Content	1 回
 Task_Daily.Content	毎日
 Task_Weekly.Content	毎週
 Task_Save.Text	タスクとして保存
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	タスクの頻度
 Task_SavedOnce	タスク「{0}」を保存しました: {2} {1} に実行します。
 Task_SavedDaily	タスク「{0}」を保存しました: 毎日 {1} に実行します。
 Task_SavedWeekly	タスク「{0}」を保存しました: 毎週 {2} と同じ曜日の {1} に実行します。
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	誰もサインインしていなくても実行 (ウィ�
 Task_NoCli	セッションなしで実行するには MegaCopier と同じ場所に mcopy.exe が必要です (インストーラーに含まれています)。
 Settings_ToolbarCustomize.Text	カスタマイズ
 Status_Folders.Text	フォルダー
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	同期の方向

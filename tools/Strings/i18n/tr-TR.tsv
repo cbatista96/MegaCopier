@@ -160,6 +160,7 @@ Files_FilterDone.Text	Kopyalanan
 Files_FilterErrors.Text	Hatalı
 Files_FilterPending.Text	Bekleyen
 Files_FilterSkipped.Text	Atlanan
+Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Listeyi filtrele
 Files_HideFinished.Text	Bitenleri gizle
 Files_Menu.Text	Liste
 Files_MoveBottom.Text	Sona taşı
@@ -606,6 +607,7 @@ Task_Once.Content	Bir kez
 Task_Daily.Content	Her gün
 Task_Weekly.Content	Her hafta
 Task_Save.Text	Görev olarak kaydet
+Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Görev sıklığı
 Task_SavedOnce	"{0}" görevi kaydedildi: {2} günü saat {1} için çalışacak.
 Task_SavedDaily	"{0}" görevi kaydedildi: her gün saat {1} için çalışacak.
 Task_SavedWeekly	"{0}" görevi kaydedildi: her hafta, {2} ile aynı gün, saat {1} için çalışacak.
@@ -1708,3 +1710,4 @@ Task_NoSession.Content	Kimse oturum açmamış olsa da çalıştır (pencere olm
 Task_NoCli	Oturum olmadan çalıştırmak için MegaCopier'ın yanında mcopy.exe gerekir (yükleyici içerir).
 Settings_ToolbarCustomize.Text	Özelleştir
 Status_Folders.Text	Klasörler
+Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Eşitleme yönü

@@ -168,6 +168,7 @@
   <data name="Files_FilterErrors.Text" xml:space="preserve"><value>오류</value></data>
   <data name="Files_FilterPending.Text" xml:space="preserve"><value>대기 중</value></data>
   <data name="Files_FilterSkipped.Text" xml:space="preserve"><value>건너뜀</value></data>
+  <data name="Files_Filter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>목록 필터</value></data>
   <data name="Files_HideFinished.Text" xml:space="preserve"><value>완료된 항목 숨기기</value></data>
   <data name="Files_Menu.Text" xml:space="preserve"><value>목록</value></data>
   <data name="Files_MoveBottom.Text" xml:space="preserve"><value>맨 끝으로 이동</value></data>
@@ -614,6 +615,7 @@
   <data name="Task_Daily.Content" xml:space="preserve"><value>매일</value></data>
   <data name="Task_Weekly.Content" xml:space="preserve"><value>매주</value></data>
   <data name="Task_Save.Text" xml:space="preserve"><value>작업으로 저장</value></data>
+  <data name="Task_Frequency.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>작업 빈도</value></data>
   <data name="Task_SavedOnce" xml:space="preserve"><value>작업 &quot;{0}&quot; 저장됨: {2} {1}에 실행됩니다.</value></data>
   <data name="Task_SavedDaily" xml:space="preserve"><value>작업 &quot;{0}&quot; 저장됨: 매일 {1}에 실행됩니다.</value></data>
   <data name="Task_SavedWeekly" xml:space="preserve"><value>작업 &quot;{0}&quot; 저장됨: 매주 {2}와 같은 요일 {1}에 실행됩니다.</value></data>
@@ -1711,4 +1713,5 @@
   <data name="Task_NoCli" xml:space="preserve"><value>세션 없이 실행하려면 MegaCopier 옆에 mcopy.exe가 있어야 합니다(설치 프로그램에 포함).</value></data>
   <data name="Settings_ToolbarCustomize.Text" xml:space="preserve"><value>사용자 지정</value></data>
   <data name="Status_Folders.Text" xml:space="preserve"><value>폴더</value></data>
+  <data name="Compare_Direction.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>동기화 방향</value></data>
 </root>

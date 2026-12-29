@@ -13,15 +13,17 @@ namespace MegaCopier.App.ViewModels;
 /// tarjeta de la lista de trabajos y pestañas de la vista completa. Los avisos del motor llegan desde hilos de copia;
 /// se agrupan y se refresca como mucho una vez por fotograma.
 /// </summary>
-public sealed partial class JobViewModel : INotifyPropertyChanged
+public sealed partial class JobViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly CopyQueue _queue;
     private readonly DispatcherQueue _dispatcher;
     private readonly Func<bool> _hideFinished;
     private int _refreshPending;
-    private TransferItem? _current;
+    private readonly List<TransferItem> _inProgress = [];
+    private TransferItem? _latest;
     private TransferList? _watched;
     private FileListViewModel? _files;
+    private bool _disposed;
     private bool _selected;
     private string? _estimate;
 
@@ -53,13 +55,24 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
         get
         {
             WatchFiles();
-            if (_files is null && Job.Files is { } list)
+            if (_files is null && !_disposed && Job.Files is { } list)
             {
                 _files = new FileListViewModel(Job, list, _dispatcher, _hideFinished());
             }
 
             return _files;
         }
+    }
+
+    /// <summary>
+    /// La copia sale de la lista: se detiene su lista de archivos, cuyo temporizador la mantendría en memoria (y
+    /// trabajando) hasta cerrar MegaCopier.
+    /// </summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _files?.Dispose();
+        _files = null;
     }
 
     public bool IsSelected
@@ -184,7 +197,7 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
     /// <summary>Título de la ventana y de la tarjeta lateral: "Copiando (51,8 %)".</summary>
     public string ShortTitle => State switch
     {
-        CopyJobState.Running or CopyJobState.Paused => $"{L.Get("Job_State" + Progressive)} ({TotalFraction * 100:0.0} %)",
+        CopyJobState.Running or CopyJobState.Paused => $"{L.Get("Job_State" + Progressive)} ({Format.PercentValue(TotalFraction)} %)",
         _ => StateText,
     };
 
@@ -296,7 +309,7 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
 
     public double TotalFraction => State == CopyJobState.Completed ? 1 : Progress?.Fraction ?? 0;
 
-    public string TotalPercentText => $"{TotalFraction * 100:0.0} %";
+    public string TotalPercentText => $"{Format.PercentValue(TotalFraction)} %";
 
     public string TotalBytesText => Progress is { } p
         ? L.F("Job_Progress", Format.Bytes(p.CompletedBytes, twoDecimals: true, unitFrom: p.TotalBytes), Format.Bytes(p.TotalBytes, twoDecimals: true))
@@ -318,13 +331,13 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
         ? Math.Clamp((double)p.CurrentFileBytes / p.CurrentFileLength, 0, 1)
         : IsDone || State == CopyJobState.CompletedWithErrors ? 1 : 0;
 
-    public string FilePercentText => $"{FileFraction * 100:0.0} %";
+    public string FilePercentText => $"{Format.PercentValue(FileFraction)} %";
 
-    public string CurrentFileName => !IsActive ? "" : _current is { } item ? Path.GetFileName(item.Source) : Path.GetFileName(Progress?.CurrentFile ?? "");
+    public string CurrentFileName => !IsActive ? "" : Current is { } item ? Path.GetFileName(item.Source) : Path.GetFileName(Progress?.CurrentFile ?? "");
 
-    public string CurrentSourcePath => IsActive && _current is { } item ? Format.Display(item.Source) : SourceFolder;
+    public string CurrentSourcePath => IsActive && Current is { } item ? Format.Display(item.Source) : SourceFolder;
 
-    public string CurrentTargetPath => Format.Display(IsActive && _current is { } item ? item.Destination : Job.Record.Destination);
+    public string CurrentTargetPath => Format.Display(IsActive && Current is { } item ? item.Destination : Job.Record.Destination);
 
     public string FileBytesText => Progress is { CurrentFileLength: > 0 } p && IsActive
         ? L.F("Job_Progress", Format.Bytes(p.CurrentFileBytes, twoDecimals: true, unitFrom: p.CurrentFileLength), Format.Bytes(p.CurrentFileLength, twoDecimals: true))
@@ -528,7 +541,7 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
     /// <summary>El archivo que se está copiando ahora, marcado en su carpeta.</summary>
     public void RevealCurrentFile()
     {
-        string? path = IsActive && _current is { } item ? item.Source : null;
+        string? path = IsActive && Current is { } item ? item.Source : null;
         if (path is not null && !Engine.Remote.RemotePath.IsRemote(path))
         {
             ShellReveal.Select([path]);
@@ -551,14 +564,66 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
             _files?.Dispose();
             _files = null;
             // El primer archivo pudo empezar antes de suscribirse.
-            _current = list.Snapshot().FirstOrDefault(i => i.State is FileState.Copying or FileState.Verifying);
+            var started = list.Snapshot().Where(i => i.State is FileState.Copying or FileState.Verifying).ToList();
+            lock (_inProgress)
+            {
+                _inProgress.Clear();
+                _inProgress.AddRange(started);
+                _latest = started.FirstOrDefault();
+            }
+
             list.Changed += change =>
             {
-                if (change.Kind == TransferListChangeKind.Updated && change.Item.State is FileState.Copying or FileState.Verifying)
+                if (change.Kind != TransferListChangeKind.Updated)
                 {
-                    _current = change.Item;
+                    return;
+                }
+
+                lock (_inProgress)
+                {
+                    if (change.Item.State is FileState.Copying or FileState.Verifying)
+                    {
+                        if (!_inProgress.Contains(change.Item))
+                        {
+                            _inProgress.Add(change.Item);
+                        }
+
+                        _latest = change.Item;
+                    }
+                    else
+                    {
+                        _inProgress.Remove(change.Item);
+                    }
                 }
             };
+        }
+    }
+
+    /// <summary>
+    /// El archivo al que corresponde el avance de <see cref="Progress"/>. Con archivos pequeños copiándose en paralelo,
+    /// el último que empezó suele ser de otro hilo: se mostraba su nombre (y sus rutas) con los bytes y el porcentaje
+    /// del archivo grande.
+    /// </summary>
+    private TransferItem? Current
+    {
+        get
+        {
+            string? path = Progress?.CurrentFile;
+            lock (_inProgress)
+            {
+                if (path is not null)
+                {
+                    foreach (var item in _inProgress)
+                    {
+                        if (string.Equals(item.Destination, path, StringComparison.Ordinal) || string.Equals(item.Source, path, StringComparison.Ordinal))
+                        {
+                            return item;
+                        }
+                    }
+                }
+
+                return _latest;
+            }
         }
     }
 
@@ -683,7 +748,8 @@ public sealed partial class JobViewModel : INotifyPropertyChanged
                 {
                     WatchFiles();
                     Refresh();
-                    if (Progress is { CurrentFileLength: > 0 } p && _current is { } current)
+                    if (Progress is { CurrentFileLength: > 0 } p && Current is { } current
+                        && (string.Equals(current.Destination, p.CurrentFile, StringComparison.Ordinal) || string.Equals(current.Source, p.CurrentFile, StringComparison.Ordinal)))
                     {
                         _files?.ShowCurrentProgress(current.Id, p.CurrentFileBytes / (double)p.CurrentFileLength);
                     }

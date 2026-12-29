@@ -20,7 +20,9 @@ internal sealed class TransferLog
 
     private readonly App _app;
     private readonly Channel<string> _lines = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true });
-    private readonly HashSet<CopyJob> _watched = [];
+
+    /// <summary>Copias ya vigiladas, sin retenerlas: al salir de la lista se tienen que poder liberar.</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<CopyJob, object> _watched = [];
 
     public TransferLog(App app)
     {
@@ -48,12 +50,9 @@ internal sealed class TransferLog
             return;
         }
 
-        lock (_watched)
+        if (!_watched.TryAdd(job, _watched))
         {
-            if (!_watched.Add(job))
-            {
-                return;
-            }
+            return;
         }
 
         var logged = new HashSet<int>();

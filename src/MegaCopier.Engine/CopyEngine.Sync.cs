@@ -18,6 +18,9 @@ public sealed partial class CopyEngine
     /// <summary>Solo pruebas: false para no llenar la Papelera del usuario (todo va a .megacopier-borrados).</summary>
     internal bool SyncUseRecycleBin { get; set; } = true;
 
+    /// <summary>Solo pruebas: cómo se lista cada carpeta (para simular una sin permiso de lectura).</summary>
+    internal Func<DirectoryInfo, IEnumerable<FileSystemInfo>>? SyncListFolder { get; set; }
+
     private CopyJobResult RunSync(CopyJobRequest request, Stopwatch stopwatch, CancellationToken cancellationToken)
     {
         var result = new CopyJobResult();
@@ -44,9 +47,11 @@ public sealed partial class CopyEngine
         _options.Conflict = ConflictPolicy.Overwrite; // el plan ya decidió; lo sustituido se guardó antes
         _options.PreserveTimestamps = true;           // si no, los dos lados nunca parecerían iguales
         string stateFile = FolderSync.StateFile(left, right, SyncStateFolder);
-        var leftFiles = FolderSync.Scan(left, _options.Filter);
-        var rightFiles = FolderSync.Scan(right, _options.Filter);
+        var unreadable = new List<UnreadableFolder>();
+        var leftFiles = FolderSync.Scan(left, _options.Filter, unreadable, SyncListFolder);
+        var rightFiles = FolderSync.Scan(right, _options.Filter, unreadable, SyncListFolder);
         var last = _options.SyncDirection == SyncDirection.TwoWay ? FolderSync.LoadState(stateFile) : [];
+        FolderSync.LeaveOut(unreadable, leftFiles, rightFiles, last);
         // Desmarcado en la vista de comparación (relativo) o quitado de la lista de archivos (ruta completa de un lado).
         var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string path in request.Excluded)
@@ -64,7 +69,14 @@ public sealed partial class CopyEngine
 
         var progress = new ProgressTracker(p => ProgressChanged?.Invoke(p), _options.ProgressInterval);
         _progress = progress;
-        Log(LogLevel.Info, $"Sincronizar {left} ⇄ {right}: {plan.Count} cambios.");
+        Log(LogLevel.Info, Texts.F("E_LogSync", left, right, plan.Count));
+
+        // Lo que hay dentro no se ha podido ver: no se toca en ninguno de los dos lados, y se dice.
+        foreach (var folder in unreadable)
+        {
+            var row = Files.Add(folder.Path, folder.Path, 0, DateTime.MinValue);
+            Fail(row, result, Texts.F("E_SyncUnreadable", folder.Message), FileErrorKind.AccessDenied);
+        }
 
         if (_options.DryRun)
         {
@@ -231,7 +243,11 @@ public sealed partial class CopyEngine
         // 5. Lo que quedó igual en los dos lados se recuerda para la próxima vez.
         try
         {
-            FolderSync.SaveState(stateFile, FolderSync.Scan(left, _options.Filter), FolderSync.Scan(right, _options.Filter), _options.TimeTolerance);
+            unreadable.Clear();
+            var leftNow = FolderSync.Scan(left, _options.Filter, unreadable, SyncListFolder);
+            var rightNow = FolderSync.Scan(right, _options.Filter, unreadable, SyncListFolder);
+            FolderSync.LeaveOut(unreadable, leftNow, rightNow, []);
+            FolderSync.SaveState(stateFile, leftNow, rightNow, _options.TimeTolerance);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

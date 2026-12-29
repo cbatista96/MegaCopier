@@ -81,6 +81,8 @@ internal sealed class SftpStore : IRemoteStore
 
     private static string Combine(string folder, string name) => folder.TrimEnd('/') + "/" + name;
 
+    public RemoteReplace Replacing => RemoteReplace.Overwrites;
+
     public IReadOnlyList<RemoteItem> Children(string parentId)
     {
         lock (_gate)

@@ -30,7 +30,7 @@ public sealed partial class CopyEngine
         var (totalBytes, totalFiles) = Files.Totals();
         progress.Start(totalBytes, totalFiles);
         _progress = progress;
-        Log(LogLevel.Info, $"Descifrar {totalFiles} archivos ({FormatBytes(totalBytes)}) en {request.Destination}.");
+        Log(LogLevel.Info, Texts.F("E_LogDecrypt", totalFiles, FormatBytes(totalBytes), request.Destination));
 
         while (Files.TakeNext() is { } item)
         {

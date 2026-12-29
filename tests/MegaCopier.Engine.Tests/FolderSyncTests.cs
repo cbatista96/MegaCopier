@@ -208,7 +208,7 @@ public sealed class FolderSyncTests : IDisposable
         Directory.Move(Path.Combine(Left, "fotos"), Path.Combine(Left, "vacaciones"));
         File.Move(Path.Combine(Right, "otro.txt"), Path.Combine(Right, "renombrado en la derecha.txt"));
 
-        var plan = FolderSync.Plan(FolderSync.Scan(Left, new FileFilter()), FolderSync.Scan(Right, new FileFilter()),
+        var plan = FolderSync.Plan(FolderSync.Scan(Left, new FileFilter(), []), FolderSync.Scan(Right, new FileFilter(), []),
             FolderSync.LoadState(FolderSync.StateFile(Left, Right, _temp.Combine("estado"))), SyncDirection.TwoWay, TimeSpan.FromSeconds(2), Left, Right);
         var move = plan.Single(i => i.Relative == "informe final.docx");
         Assert.Equal((SyncAction.MoveRight, SyncReason.Renamed, "informe.docx"), (move.Action, move.Reason, move.MovedFrom));

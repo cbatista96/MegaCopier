@@ -153,6 +153,8 @@ internal sealed class ProgressTracker
         {
             undone = _currentDone;
             _currentDone = 0;
+            ForgetSpeed();
+            Emit(force: true);
         }
 
         if (_forward)
@@ -221,6 +223,11 @@ internal sealed class ProgressTracker
         lock (_gate)
         {
             _phase = phase;
+            if (phase is CopyPhase.WaitingForDevice or CopyPhase.WaitingForSpace or CopyPhase.WaitingForUser)
+            {
+                ForgetSpeed();
+            }
+
             Emit(force: true);
         }
     }
@@ -252,6 +259,13 @@ internal sealed class ProgressTracker
             _phase = CopyPhase.Completed;
             Emit(force: true);
         }
+    }
+
+    /// <summary>Mientras se espera no se copia nada: la última velocidad se quedaba en pantalla como si siguiera copiando.</summary>
+    private void ForgetSpeed()
+    {
+        _samples.Clear();
+        _windowBytes = 0;
     }
 
     private void AddSample(long bytes)
