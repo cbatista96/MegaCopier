@@ -26,6 +26,8 @@ Todo lo que hace MegaCopier, por temas. Para usarlo, la [guía](Guia.md); para c
 ## Comprobación y protección
 
 - **Verificación** releyendo el destino sin caché, con **reparación** de los bloques dañados.
+- **Mover sin riesgo**: si el archivo ya existe en el destino, el original solo se borra cuando el contenido es el mismo. Una
+  copia que no supera la comprobación no sustituye al archivo anterior.
 - 11 algoritmos de suma: CRC32, xxHash3/64/128, MD5, SHA-1, SHA-256/512, SHA3-256/512 y BLAKE3.
 - Crear y comprobar archivos de sumas (`.sha256`, `.md5`, `.sfv`, `.b3`, `.xxh3`…).
 - **Guardián de integridad**: guarda la suma dentro de cada archivo y revisa las carpetas cada cierto tiempo contra la

@@ -74,6 +74,20 @@ jobs:
             Remove-Item -LiteralPath $privatePath -Force -ErrorAction SilentlyContinue
           }
 
+      # La versión de Microsoft Store sale del mismo código. Sin su identidad: el paquete final se monta con
+      # store/diagnostico/crear-paquete.ps1 -Contenido y lo firma Microsoft.
+      - name: Contenido para Microsoft Store
+        shell: pwsh
+        run: .\store\diagnostico\crear-paquete.ps1 -Identity MegaCopier.SinIdentidad -Publisher 'CN=SinIdentidad' -PublisherDisplayName MegaCopier -Destino artifacts/store/paquete
+
+      - name: Guardar el contenido para Microsoft Store
+        uses: actions/upload-artifact@v5
+        with:
+          name: MegaCopier-Store-contenido
+          path: artifacts/store/paquete/contenido
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Publicar
         shell: powershell
         env:

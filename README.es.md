@@ -40,14 +40,14 @@ La firma de actualizaciones usa una clave ECDSA propia. SignPath Foundation no a
 ---
 
 
-## Novedades de 1.8.0
+## Novedades de 1.9.3
 
-- Actualizaciones, registro completo bilingüe e historial dentro de Ajustes, con descarga e instalación automáticas opcionales.
-- Carpetas protegidas y archivos en uso comparten una recuperación con administrador; corregida la copia a USB exFAT. Se comprobaron copias y sobrescrituras en NTFS, exFAT y FAT32.
-- Ctrl+arrastrar duplica carpetas dentro de su ubicación sin abrir Inicio ni demorar la selección en el Explorador.
-- Tarjetas adaptables, espaciado uniforme, rutas más claras e indicadores fluidos. El instalador permite elegir español o inglés.
+- Mover es más seguro: si ya existe un archivo con el mismo nombre, tamaño y fecha, se compara el contenido antes de borrar el original. Desde móviles, servidores y nubes solo se quita lo copiado.
+- Al reanudar se comprueban todos los bloques ya copiados, y una copia que no supera la comprobación ya no sustituye a tu archivo anterior.
+- Sincronizar y la copia en espejo dejan como está una carpeta que no se puede leer, en lugar de tomarla por vacía.
+- Las copias terminadas liberan su memoria, el avance es más fiel y los lectores de pantalla identifican más controles.
 
-[Registro completo con capturas en español](CHANGELOG.md#180---2026-10-23) · [English notes and screenshots](CHANGELOG.en.md#180---2026-10-23)
+[Registro completo](CHANGELOG.md#193---2026-12-28) · [English notes](CHANGELOG.en.md#193---2026-12-28)
 
 ## Por qué MegaCopier
 
@@ -86,7 +86,7 @@ Todo está en la página de la **[última versión](https://github.com/cbatista9
 > suma con la de `SHA256SUMS.txt`:
 >
 > ```powershell
-> Get-FileHash .\MegaCopier-Setup-1.8.0.exe -Algorithm SHA256
+> Get-FileHash .\MegaCopier-Setup-1.9.3.exe -Algorithm SHA256
 > ```
 
 **Versión portátil:** descomprime el ZIP y ejecuta `MegaCopier.exe`. Guarda los ajustes en la carpeta `Data` de al lado y
@@ -302,6 +302,8 @@ terminar).
 
 ### Comprobación y protección
 - **Verificación** releyendo el destino sin caché, con **reparación** de los bloques dañados.
+- **Mover sin riesgo**: si el archivo ya existe en el destino, el original solo se borra cuando el contenido es el mismo. Una
+  copia que no supera la comprobación no sustituye al archivo anterior.
 - 11 algoritmos de suma: CRC32, xxHash3/64/128, MD5, SHA-1, SHA-256/512, SHA3-256/512 y BLAKE3.
 - Crear y comprobar archivos de sumas (`.sha256`, `.md5`, `.sfv`, `.b3`, `.xxh3`…).
 - **Guardián de integridad**: guarda la suma de cada archivo y revisa tus carpetas cada cierto tiempo contra la corrupción

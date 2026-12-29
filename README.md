@@ -30,14 +30,14 @@ Updates use the project's own ECDSA key. **SignPath Foundation** did not approve
 </div>
 
 
-## New in 1.8.0
+## New in 1.9.3
 
-- Updates, full bilingual release notes and version history inside Settings, plus optional automatic downloads and installation.
-- Protected folders and files in use share one administrator recovery process; exFAT USB copying is fixed. NTFS, exFAT and FAT32 copy and overwrite checks passed.
-- Ctrl+drag duplicates folders within their current location without opening Start or delaying selection in Explorer.
-- Responsive option cards, consistent settings spacing, clearer paths and smooth navigation indicators. The installer offers English or Spanish.
+- Safer moves: when a file with the same name, size and date already exists, contents are compared before the original is deleted. Moving from phones, servers and clouds only removes what was copied.
+- Resuming checks every block already copied, and a copy that fails its check no longer replaces your previous file.
+- Syncing and mirroring leave a folder that cannot be read as it is instead of treating it as empty.
+- Finished copies release their memory, progress is more accurate and screen readers identify more controls.
 
-[Full changelog with English screenshots](CHANGELOG.en.md#180---2026-10-23) · [Spanish notes and screenshots](CHANGELOG.md#180---2026-10-23)
+[Full changelog](CHANGELOG.en.md#193---2026-12-28) · [Spanish notes](CHANGELOG.md#193---2026-12-28)
 
 ## Why MegaCopier
 
@@ -70,7 +70,7 @@ Everything is on the [latest release page](https://github.com/cbatista96/MegaCop
 Current public executables and installers are **not Authenticode-signed**. Windows may display SmartScreen warnings. Check the SHA-256 checksum against `SHA256SUMS.txt` and review the [signing status](docs/Code-signing-policy.md). A certificate does not guarantee that every SmartScreen warning will disappear immediately.
 
 ```powershell
-Get-FileHash .\MegaCopier-Setup-1.8.0.exe -Algorithm SHA256
+Get-FileHash .\MegaCopier-Setup-1.9.3.exe -Algorithm SHA256
 ```
 
 **Portable:** extract the ZIP and run `MegaCopier.exe`. Its `Data` folder holds settings and pending work. Portable mode does not install Explorer integration.
@@ -261,7 +261,8 @@ Integrated updates, optional private reports and reorganized sound controls in v
 
 ### Reliability and verification
 
-- **Block-based resume:** confirmed blocks are checked before continuing, including after a power outage.
+- **Block-based resume:** every confirmed block is checked against the source and destination before continuing, including after a power outage.
+- **Safe moves:** if the file already exists at the destination, the original is only deleted when the contents match; a copy that fails its check does not replace the previous file.
 - **Verification:** BLAKE3, xxHash3, xxHash128, SHA-256, SHA-512 and CRC32C; optional verification of skipped files and the source.
 - Compare and save checksums, checksum files and supported file streams; repair blocks that fail verification.
 - Recover from missing devices or full destinations by waiting for the device or for free space.

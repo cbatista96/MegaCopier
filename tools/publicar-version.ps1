@@ -63,6 +63,9 @@ foreach ($releaseSection in @($section.Groups[1].Value, $englishSection.Groups[1
     $points = [regex]::Matches($summary.Groups[1].Value, '(?m)^- ').Count
     if (-not $summary.Success -or $points -lt 1) { Fallar 'Añade un resumen editorial en ambos registros (### Resumen / ### Highlights). Sigue los criterios de selección y agrupación de docs/Versiones.md.' }
 }
+# Los enlaces de comparación parten de la última versión publicada: la de Directory.Build.props pudo no publicarse.
+$previousTag = (& git describe --tags --abbrev=0 --match 'v*').Trim()
+if (-not $previousTag) { Fallar 'No encuentro la etiqueta de la versión anterior.' }
 if (-not (Test-Path (Join-Path $root 'tools/Updates/public-key.pem'))) { Fallar 'Configura antes la firma de actualizaciones: tools/Updates/README.md.' }
 
 # 3. Directory.Build.props
@@ -73,10 +76,10 @@ $props = $props.Replace("<Version>$previous</Version>", "<Version>$Version</Vers
 $date = Get-Date -Format 'yyyy-MM-dd'
 $changelog = $changelog.Replace('## [Sin publicar]', "## [Sin publicar]`n`n## [$Version] - $date")
 $repo = 'https://github.com/cbatista96/MegaCopier'
-$changelog = [regex]::Replace($changelog, '(?m)^\[Sin publicar\]: .*$', "[Sin publicar]: $repo/compare/$tag...HEAD`n[$Version]: $repo/compare/v$previous...$tag")
+$changelog = [regex]::Replace($changelog, '(?m)^\[Sin publicar\]: .*$', "[Sin publicar]: $repo/compare/$tag...HEAD`n[$Version]: $repo/compare/$previousTag...$tag")
 [IO.File]::WriteAllText($changelogPath, $changelog, $utf8)
 $english = $english.Replace('## [Unreleased]', "## [Unreleased]`n`n## [$Version] - $date")
-$english = [regex]::Replace($english, '(?m)^\[Unreleased\]: .*$', "[Unreleased]: $repo/compare/$tag...HEAD`n[$Version]: $repo/compare/v$previous...$tag")
+$english = [regex]::Replace($english, '(?m)^\[Unreleased\]: .*$', "[Unreleased]: $repo/compare/$tag...HEAD`n[$Version]: $repo/compare/$previousTag...$tag")
 [IO.File]::WriteAllText($englishPath, $english, $utf8)
 
 Write-Host ""

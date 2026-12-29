@@ -9,6 +9,15 @@ Las ilustraciones muestran la interfaz de desarrollo actual. Las notas en españ
 
 ## [Sin publicar]
 
+### Resumen
+
+- Mover archivos es más seguro: si en el destino ya hay uno con el mismo nombre, tamaño y fecha, MegaCopier compara el contenido antes de borrar el original. Al mover desde un móvil, un servidor o una nube solo se quita lo que se ha copiado, no la carpeta entera.
+- Al continuar una copia interrumpida se comprueban todos los bloques ya copiados, no solo los últimos. Lo que haya cambiado se vuelve a copiar, así que reanudar una copia grande puede tardar algo más.
+- Si una copia no supera la comprobación, el archivo que ya tenías en el destino se conserva. También al traer archivos de móviles, servidores y nubes, y al subirlos a servidores y nubes que rechazan la subida.
+- Sincronizar o hacer una copia en espejo ya no toma por vacía una carpeta que no se puede leer: la deja como está y te avisa, en lugar de quitar su contenido del otro lado.
+- MegaCopier libera la memoria de las copias que salen de la lista. Con muchas copias seguidas podía llegar a ocupar más de 1 GB.
+- El avance es más fiel: no marca el 100 % mientras falten datos y muestra el archivo que corresponde a cada barra. Además, los lectores de pantalla identifican más botones y opciones.
+
 ### Cambiado
 
 - Preparación de una distribución adicional de Microsoft Store: ajustes y comunicación separados, actualización mediante la Store y registro independiente del menú. La versión de la Store todavía está en pruebas.

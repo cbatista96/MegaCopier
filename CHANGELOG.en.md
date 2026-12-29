@@ -9,6 +9,15 @@ Illustrations show the current development interface. Spanish notes use Spanish 
 
 ## [Unreleased]
 
+### Highlights
+
+- Moving files is safer: if the destination already has one with the same name, size and date, MegaCopier compares the contents before deleting the original. Moving from a phone, server or cloud only removes what was copied, not the whole folder.
+- Continuing an interrupted copy now checks every block already copied, not just the last ones. Anything that changed is copied again, so resuming a large copy may take a little longer.
+- If a copy fails its check, the file you already had at the destination is kept. This also applies when bringing files from phones, servers and clouds, and when a server or cloud rejects an upload.
+- Syncing or mirroring no longer treats a folder that cannot be read as empty: it is left as it is and you are told, instead of its contents being removed from the other side.
+- MegaCopier releases the memory of copies that leave the list. With many copies in a row it could take up more than 1 GB.
+- Progress is more accurate: it does not show 100% while data is still missing, and each bar shows the file it belongs to. Screen readers also identify more buttons and options.
+
 ### Changed
 
 - Preparation for an additional Microsoft Store distribution: separate settings and communication, Store-managed updates, and independent menu registration. The Store version is still being tested.

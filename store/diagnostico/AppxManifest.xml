@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Prototipo de diagnóstico: no enviar a la Store antes de adaptar y probar la aplicación empaquetada. -->
+<!-- Paquete de Microsoft Store. La identidad la pone crear-paquete.ps1. -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"

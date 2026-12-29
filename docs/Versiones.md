@@ -95,6 +95,14 @@ Al llegar la etiqueta, GitHub ejecuta [`release.yml`](../.github/workflows/relea
 
 **Antes de publicar la primera versión con actualizador**, configura la pública del repositorio y la privada como secreto de Actions siguiendo [tools/Updates/README.md](../tools/Updates/README.md). El flujo se detiene si falta una clave o si la privada no corresponde a la pública de la app. No se generan ni publican claves automáticamente. `tools/Updates/notes.cs` extrae las notas completas; `sign.cs` firma el nombre, tamaño, versión, plataforma y SHA-256 del instalador y ZIP. La firma y el manifiesto no se modifican después.
 
+### Microsoft Store
+
+La versión de la Store sale a la vez que la de GitHub, con el mismo número y el mismo código. `release.yml` compila su contenido **antes** de publicar: si falla, no se publica nada. Después:
+
+1. Descarga el artefacto `MegaCopier-Store-contenido` de esa ejecución (se guarda 90 días) y descomprímelo.
+2. Con el código en la etiqueta publicada, monta el paquete con la identidad reservada en Partner Center: `.\store\diagnostico\crear-paquete.ps1 -Contenido <carpeta> -Identity … -Publisher … -PublisherDisplayName …`.
+3. Súbelo a Partner Center con las novedades en español e inglés. Microsoft lo revisa, lo firma y lo publica; puede tardar días, y hasta entonces no se anuncia como disponible.
+
 El README enlaza siempre a la **última versión** (`releases/latest`), así que no hay que tocarlo.
 
 Para prepararlo sin subir nada (y revisarlo antes): `.\tools\publicar-version.ps1 1.1.0 -SinSubir`, y después
@@ -123,7 +131,7 @@ Antes de publicar, prepara `### Resumen` al principio de «Sin publicar» en `CH
 
 **Presentación de idiomas en GitHub:** `README.md` presenta el proyecto en inglés y enlaza al inicio a `README.es.md`; `README.en.md` conserva el acceso compatible a la portada inglesa y ambos historiales enlazan a su traducción. GitHub presenta el contenido del README y un único cuerpo de notas por release; no selecciona estos archivos por el idioma del visitante. `tools/Updates/notes.cs` genera además `release-body.md` con enlaces English / Español y las notas completas de ambos idiomas, primero inglés. El workflow lo mueve fuera de los assets y lo usa como cuerpo de la publicación. No se deben mezclar ambos idiomas dentro de cada asset de notas: MegaCopier elige `release-notes.es.md` para la interfaz española y `release-notes.en.md` para todas las demás. Las páginas históricas también presentan inglés y español, sin modificar sus etiquetas ni paquetes. En versiones antiguas sin assets de notas traducidas, la app selecciona el bloque `## Español` o `## English` del cuerpo bilingüe. El historial completo queda además embebido en la app para consultarlo sin conexión.
 
-**Subir código para revisión no es publicar una versión:** se puede guardar y subir a `main` con `[Sin publicar]` / `[Unreleased]`, capturas y traducciones, sin cambiar `Directory.Build.props`, crear etiquetas ni ejecutar `publicar-version.ps1`. CI compila y prueba también el instalador, pero no adjunta paquetes descargables de desarrollo. El workflow de release solo se activa con una etiqueta de versión autorizada.
+**Subir código para revisión no es publicar una versión:** se puede guardar y subir a `main` con `[Sin publicar]` / `[Unreleased]`, capturas y traducciones, sin cambiar `Directory.Build.props`, crear etiquetas ni ejecutar `publicar-version.ps1`. CI compila y prueba también el instalador, y lo guarda 7 días en la página de esa compilación para probarlo (hace falta una cuenta de GitHub); no aparece en Releases. El workflow de release solo se activa con una etiqueta de versión autorizada.
 
 **Selección editorial obligatoria:**
 
